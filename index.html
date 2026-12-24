@@ -276,10 +276,13 @@ tr:last-child td{border-bottom:none}
   <div class="pg on" id="pg-pos">
     <div class="posl">
       <div>
-        <div class="sb" style="display:flex;gap:6px;margin-bottom:10px"><input id="psrch" placeholder="Search name or SKU..." oninput="rpg()" style="flex:1;width:auto;margin:0"/><button onclick="scanPos()" title="Scan barcode" style="padding:0 13px;background:var(--p);color:#fff;border:none;border-radius:9px;font-size:1rem;font-weight:800;cursor:pointer">📷</button></div>
+        <div class="sb" id="scanBar" style="display:flex;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:80;background:var(--bg);padding:6px 0">
+          <input id="psrch" placeholder="Type SKU then Enter, or scan..." oninput="rpg()" onkeydown="if(event.key==='Enter'){event.preventDefault();qrEnter()}" style="flex:1;width:auto;margin:0"/>
+          <button onclick="scanPos()" title="Scan barcode" style="padding:0 13px;background:var(--p);color:#fff;border:none;border-radius:9px;font-size:1rem;font-weight:800;cursor:pointer">📷</button>
+          <span id="addFlash" style="display:none;align-self:center;font-size:.7rem;font-weight:800;color:var(--a);white-space:nowrap">✓ Added</span>
+        </div>
         <div class="ctabs" id="ctabs"></div>
         <div class="ctabs" id="subtabs" style="margin-top:-5px"></div>
-        <div class="pgrid" id="pgrid"></div>
         <div class="tp" id="tp" style="display:none">
           <div class="tptl" id="tptl">—</div>
           <div class="ttypes">
@@ -295,6 +298,7 @@ tr:last-child td{border-bottom:none}
           </div>
           <button class="tadd" onclick="addToOrder()">➕ Add to Order</button>
         </div>
+        <div class="pgrid" id="pgrid"></div>
       </div>
       <div class="oc">
         <div class="oh">🛒 Order <button onclick="clrOrder()">Clear</button></div>
@@ -1310,7 +1314,7 @@ function selP(sku){
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
   document.getElementById('tp').style.display='block';
   rpg();
-  document.getElementById('tp').scrollIntoView({behavior:'smooth',block:'nearest'});
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 function st(t){
   selTxn=t;
@@ -1347,6 +1351,19 @@ function addToOrder(){
   document.getElementById('tp').style.display='none';
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
   rpg();ro();
+  flashAdded();
+}
+function flashAdded(){
+  const f=document.getElementById('addFlash');
+  if(f){f.style.display='inline';setTimeout(()=>{f.style.display='none'},1300)}
+  const s=document.getElementById('psrch');if(s){s.value='';s.focus()}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function qrEnter(){
+  const v=(document.getElementById('psrch').value||'').trim();
+  if(!v)return;
+  const p=products.find(x=>String(x.sku)===v)||products.find(x=>x.name.toUpperCase()===v.toUpperCase());
+  if(p)handleScan(v);
 }
 function rmItem(lid){
   const item=order.find(o=>o.lid===lid);
@@ -1479,6 +1496,7 @@ function handleScan(raw){
   const c=String(raw||'').trim();
   const p=products.find(x=>String(x.sku)===c)||products.find(x=>x.name.toUpperCase()===c.toUpperCase());
   if(p){
+    const s=document.getElementById('psrch');if(s)s.value='';
     actCat=p.cat;actSub='All';rct();rpg();selP(p.sku);
   }else{
     const s=document.getElementById('psrch');
@@ -1486,6 +1504,12 @@ function handleScan(raw){
     alert('No product matched code "'+c+'". Search box was filled with it.');
   }
 }
+function syncScanTop(){
+  const h=document.querySelector('header'),b=document.getElementById('scanBar');
+  if(h&&b)b.style.top=h.offsetHeight+'px';
+}
+window.addEventListener('resize',syncScanTop);
+syncScanTop();
 
 // ═══════════════════════
 // STOCKS PAGE

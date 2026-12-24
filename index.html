@@ -276,7 +276,7 @@ tr:last-child td{border-bottom:none}
   <div class="pg on" id="pg-pos">
     <div class="posl">
       <div>
-        <div class="sb"><input id="psrch" placeholder="Search name or SKU..." oninput="rpg()"/></div>
+        <div class="sb" style="display:flex;gap:6px;margin-bottom:10px"><input id="psrch" placeholder="Search name or SKU..." oninput="rpg()" style="flex:1;width:auto;margin:0"/><button onclick="scanPos()" title="Scan barcode" style="padding:0 13px;background:var(--p);color:#fff;border:none;border-radius:9px;font-size:1rem;font-weight:800;cursor:pointer">📷</button></div>
         <div class="ctabs" id="ctabs"></div>
         <div class="ctabs" id="subtabs" style="margin-top:-5px"></div>
         <div class="pgrid" id="pgrid"></div>
@@ -369,6 +369,16 @@ tr:last-child td{border-bottom:none}
       <button class="btp" onclick="window.print()">🖨️ Print</button>
       <button class="bts" onclick="newOrder()">✅ New Order</button>
     </div>
+  </div>
+</div>
+
+<!-- SCAN MODAL -->
+<div class="ov" id="scanMod" style="display:none">
+  <div class="mo" style="max-width:340px">
+    <h2>📷 Scan Barcode / QR</h2>
+    <video id="scanVid" autoplay playsinline muted style="width:100%;border-radius:9px;background:#000;min-height:200px"></video>
+    <div id="scanMsg" style="font-size:.72rem;color:var(--mu);text-align:center;margin-top:7px">Point the camera at the code...</div>
+    <div class="moa"><button class="btm" onclick="stopScan()">Close</button></div>
   </div>
 </div>
 
@@ -1429,6 +1439,55 @@ function charge(){
 function newOrder(){document.getElementById('rcMod').style.display='none';clrOrder()}
 
 // ═══════════════════════
+// BARCODE / QR SCAN (camera)
+// ═══════════════════════
+let scanStream=null,scanTimer=null,scanCb=null;
+async function startScan(cb){
+  scanCb=cb;
+  document.getElementById('scanMod').style.display='flex';
+  document.getElementById('scanMsg').textContent='Point the camera at the code...';
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=document.getElementById('scanVid');
+    v.srcObject=scanStream;await v.play();
+    let det;try{det=new BarcodeDetector()}catch(e){det=null}
+    if(!det){document.getElementById('scanMsg').textContent='This browser cannot scan here. Type the code instead.';return}
+    scanTimer=setInterval(async()=>{
+      try{
+        const cs=await det.detect(v);
+        if(cs&&cs.length){const raw=cs[0].rawValue;stopScan();scanCb(raw)}
+      }catch(e){}
+    },400);
+  }catch(e){
+    document.getElementById('scanMsg').textContent='Camera unavailable or permission denied.';
+  }
+}
+function stopScan(){
+  clearInterval(scanTimer);scanTimer=null;
+  if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+  const v=document.getElementById('scanVid');if(v)v.srcObject=null;
+  document.getElementById('scanMod').style.display='none';
+}
+function scanPos(){startScan(handleScan)}
+function scanInto(id){
+  startScan(raw=>{
+    const e=document.getElementById(id);
+    if(e){e.value=raw;try{e.dispatchEvent(new Event('input'))}catch(_){}}
+  });
+}
+function handleScan(raw){
+  const c=String(raw||'').trim();
+  const p=products.find(x=>String(x.sku)===c)||products.find(x=>x.name.toUpperCase()===c.toUpperCase());
+  if(p){
+    actCat=p.cat;actSub='All';rct();rpg();selP(p.sku);
+  }else{
+    const s=document.getElementById('psrch');
+    if(s){s.value=c;rpg()}
+    alert('No product matched code "'+c+'". Search box was filled with it.');
+  }
+}
+
+// ═══════════════════════
 // STOCKS PAGE
 // ═══════════════════════
 let editSku=null;
@@ -1440,6 +1499,7 @@ function renderStocks(){
       <h3 id="sfTtl">➕ Add Product</h3>
       <div class="fgr"><div class="fg"><label>SKU/UPC</label><input id="pSku" type="number" placeholder="10055"/></div>
       <div class="fg"><label>Icon</label><input id="pIco" placeholder="📱" maxlength="2"/></div></div>
+      <button class="xbtn" style="margin:0 0 8px" onclick="scanInto('pSku')">📷 Scan barcode into SKU</button>
       <div class="fg"><label>Product Name</label><input id="pNm" placeholder="e.g. VIVO Y19"/></div>
       <div class="fgr"><div class="fg"><label>Category</label>
         <select id="pCat">${categories.map(c=>`<option>${c}</option>`).join('')}</select>
@@ -1503,13 +1563,18 @@ function saveProd(){
   if(!eid&&isNaN(skuV))return alert('Enter a SKU number.');
   if(eid){const p=products.find(x=>x.sku===parseInt(eid));if(p)Object.assign(p,{name:nm,icon:ico,cat,sub,price:prc,cost:cst,stock:stk,low});}
   else{if(products.find(x=>x.sku===skuV))return alert('SKU '+skuV+' exists.');products.push({sku:skuV,name:nm,icon:ico,cat,sub,price:prc,cost:cst,stock:stk,low});}
-  sp2();cxEdit();rpt();rpg();
+  sp2();cxEdit();rpt();rct();rpg();
 }
 function editProd(sku){
   editSku=sku;const p=products.find(x=>x.sku===sku);
   document.getElementById('pSku').value=p.sku;document.getElementById('pSku').disabled=true;
   document.getElementById('pNm').value=p.name;document.getElementById('pIco').value=p.icon||'🔧';
-  document.getElementById('pCat').value=p.cat;document.getElementById('pSub').value=p.sub||'';
+  document.getElementById('pCat').value=p.cat;
+  const ps=document.getElementById('pSub');
+  if(ps){
+    if(p.sub&&![...ps.options].some(o=>o.value===p.sub||o.text===p.sub))ps.insertAdjacentHTML('beforeend',`<option>${p.sub}</option>`);
+    ps.value=p.sub||'';
+  }
   document.getElementById('pPrc').value=p.price;document.getElementById('pCst').value=p.cost||0;
   document.getElementById('pStk').value=p.stock>=99?0:p.stock;document.getElementById('pLow').value=p.low||0;
   document.getElementById('pSvc').value=p.stock>=99?99:0;
@@ -1520,7 +1585,7 @@ function editProd(sku){
 }
 function delProd(sku){
   if(!confirm('Delete product?'))return;
-  products=products.filter(p=>p.sku!==sku);sp2();rpt();rpg();
+  products=products.filter(p=>p.sku!==sku);sp2();rpt();rct();rpg();
 }
 function cxEdit(){
   ['pSku','pNm','pIco','pSub','pPrc','pCst','pStk','pLow','pSvc'].forEach(id=>{const e=document.getElementById(id);if(e){e.value='';e.disabled=false;}});
@@ -1541,6 +1606,7 @@ function renderRestock(){
       <h3>🔄 Add Restock / Purchase</h3>
       <div class="fg"><label>SKU/UPC</label>
         <input id="rSku" type="number" placeholder="e.g. 10050" oninput="rsAutoFill()"/>
+        <button class="xbtn" style="margin:5px 0 0" onclick="scanInto('rSku')">📷 Scan barcode into SKU</button>
       </div>
       <div class="fg"><label>Product Name</label><input id="rNm" placeholder="Auto-fills from SKU" readonly style="background:var(--bg)"/></div>
       <div class="fgr">

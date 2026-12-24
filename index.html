@@ -1030,6 +1030,7 @@ const PCAT_ICON={LCD:'📱',BATTERY:'🔋',BUTTON:'🔘',SWITCH:'🎛️','CHARG
 const DP=[...RAW,...SVC].map(r=>({sku:r[0],name:r[1],cat:r[2],sub:r[3],price:r[4],cost:r[5],stock:r[6],low:r[6]>=99?0:1,icon:PCAT_ICON[r[2]]||'📦'}));
 const SUPPLIERS=['JASON','GHIAN','CHINA SHOPPE','OTHER'];
 const BRANCHES=['MAIN','TAMBONGON','KINATARKAN'];
+const DSUBS=['REALME/OPPO','REALME','OPPO','VIVO','SAMSUNG','HUAWEI','IPHONE','REDMI/XIAOMI','TECNO/INFINIX','ITEL','NOKIA','NUBIA','MICRO','TYPE C','BACKGLASS','LAPTOP','SOFTWARE','OTHERS'];
 const IPHONE_PRICES=[
   {model:'XS',      frp:null, labor_bat:850,  labor_lcd:850,  labor_bg:1000},
   {model:'XS MAX',  frp:null, labor_bat:1500, labor_lcd:1000, labor_bg:1000},
@@ -1083,6 +1084,7 @@ let attend    = JSON.parse(localStorage.getItem('pos_attend')  ||'[]');
 let categories= JSON.parse(localStorage.getItem('pos_cats')    ||'null')||['LCD','BATTERY','SWITCH','CHARGING BOARD','CHARGING FLEX','BUTTON','OTHERS','SERVICE'];
 let suppliers = JSON.parse(localStorage.getItem('pos_sups')    ||'null')||[...SUPPLIERS];
 let branches  = JSON.parse(localStorage.getItem('pos_brnch')   ||'null')||[...BRANCHES];
+let subcats   = JSON.parse(localStorage.getItem('pos_subs')    ||'null')||[...DSUBS];
 
 const sv  =()=>localStorage.setItem('pos_users',  JSON.stringify(users));
 const sp2 =()=>localStorage.setItem('pos_prods',  JSON.stringify(products));
@@ -1093,6 +1095,7 @@ const sa  =()=>localStorage.setItem('pos_attend', JSON.stringify(attend));
 const sc2 =()=>localStorage.setItem('pos_cats',   JSON.stringify(categories));
 const ss2 =()=>localStorage.setItem('pos_sups',   JSON.stringify(suppliers));
 const sb2 =()=>localStorage.setItem('pos_brnch',  JSON.stringify(branches));
+const sd2 =()=>localStorage.setItem('pos_subs',   JSON.stringify(subcats));
 
 // SEED MIGRATION v2 -- pull full catalog (triual.xlsx) into saved local data once
 (function(){
@@ -1109,6 +1112,37 @@ const sb2 =()=>localStorage.setItem('pos_brnch',  JSON.stringify(branches));
   const seedCats=[...new Set(DP.map(p=>p.cat))];
   categories=[...new Set([...seedCats,...categories])];
   sp2();sc2();localStorage.setItem('pos_seedv',String(V));
+})();
+
+// SUBCATEGORY NORMALIZER -- puts every product in its designated brand slot
+const SUB_MAP={'REALME/OPPO':'REALME/OPPO',REALME:'REALME',OPPO:'OPPO',VIVO:'VIVO',SAMSUNG:'SAMSUNG',HUAWEI:'HUAWEI',IPHONE:'IPHONE','REDMI/XIAOMI':'REDMI/XIAOMI','TECNO/INFINIX':'TECNO/INFINIX',ITEL:'ITEL',NOKIA:'NOKIA',NUBIA:'NUBIA',MICRO:'MICRO','TYPE C':'TYPE C',BACKGLASS:'BACKGLASS',LAPTOP:'LAPTOP',SOFTWARE:'SOFTWARE','CAM IPHONE':'IPHONE',RUBBER:'OTHERS'};
+function normSub(p){
+  const raw=(p.sub||'').toUpperCase().trim();
+  if(raw)return SUB_MAP[raw]||raw;
+  const nm=(p.name||'').toUpperCase();
+  if(nm.includes('REALME')&&nm.includes('OPPO'))return 'REALME/OPPO';
+  if(nm.includes('REALME'))return 'REALME';
+  if(nm.includes('OPPO'))return 'OPPO';
+  if(nm.includes('VIVO'))return 'VIVO';
+  if(nm.includes('SAMSUNG'))return 'SAMSUNG';
+  if(nm.includes('IPHONE')||nm.includes('IP.')||nm.includes('IPHONE '))return 'IPHONE';
+  if(nm.includes('HUAWEI')||nm.includes('HONOR')||nm.includes('NOVA'))return 'HUAWEI';
+  if(nm.includes('REDMI')||nm.includes('XIAOMI')||nm.includes('POCO')||nm.includes('BN'))return 'REDMI/XIAOMI';
+  if(nm.includes('TECNO')||nm.includes('INFINIX')||nm.includes('SPARK')||nm.includes('HOT ')||nm.includes('POVA')||nm.includes('CAMON')||nm.includes('POP ')||nm.includes('SMART')||nm.includes('BL-'))return 'TECNO/INFINIX';
+  if(nm.includes('ITEL'))return 'ITEL';
+  if(nm.includes('NOKIA'))return 'NOKIA';
+  if(nm.includes('NUBIA'))return 'NUBIA';
+  return '';
+}
+
+// SEED MIGRATION v3 -- normalize saved subcategories once
+(function(){
+  const V=3;
+  if(parseInt(localStorage.getItem('pos_seedv')||'0')>=V)return;
+  products.forEach(p=>{p.sub=normSub(p)});
+  const found=[...new Set(products.map(p=>p.sub).filter(Boolean))];
+  subcats=[...DSUBS.filter(s=>found.includes(s)),...found.filter(s=>!DSUBS.includes(s)).sort()];
+  sp2();sd2();localStorage.setItem('pos_seedv',String(V));
 })();
 
 let nxOid = Math.max(...logs.map(l=>l.oid||10999),10999)+1;
@@ -1214,9 +1248,8 @@ function rst(){
   const el=document.getElementById('subtabs');if(!el)return;
   if(actCat==='All'){el.innerHTML='';return}
   const inCat=products.filter(p=>p.cat===actCat);
-  const cnt={};
-  inCat.forEach(p=>{const s=(p.sub||'').toUpperCase();if(s)cnt[s]=(cnt[s]||0)+1});
-  let subs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b));
+  const present=[...new Set(inCat.map(p=>(p.sub||'').toUpperCase()).filter(Boolean))];
+  const subs=subcats.filter(s=>present.includes(s)).concat(present.filter(s=>!subcats.includes(s)).sort());
   if(subs.length<2){el.innerHTML='';return}
   el.innerHTML=['All',...subs].map(s=>`<button class="cb ${s===actSub?'on':''}" data-s="${s}" onclick="ssub(this.dataset.s)">${s}</button>`).join('');
 }
@@ -1410,7 +1443,9 @@ function renderStocks(){
       <div class="fg"><label>Product Name</label><input id="pNm" placeholder="e.g. VIVO Y19"/></div>
       <div class="fgr"><div class="fg"><label>Category</label>
         <select id="pCat">${categories.map(c=>`<option>${c}</option>`).join('')}</select>
-      </div><div class="fg"><label>Subcategory</label><input id="pSub" placeholder="e.g. VIVO"/></div></div>
+      </div><div class="fg"><label>Subcategory</label>
+        <select id="pSub"><option value="">— none —</option>${subcats.map(s=>`<option>${s}</option>`).join('')}</select>
+      </div></div>
       <div class="fgr3">
         <div class="fg"><label>Sell ₱</label><input id="pPrc" type="number" placeholder="1300"/></div>
         <div class="fg"><label>Cost ₱</label><input id="pCst" type="number" placeholder="440"/></div>
@@ -2053,6 +2088,16 @@ function renderSettings(){
       <div id="catList"></div>
     </div>
 
+    <!-- SUBCATEGORIES -->
+    <div class="card">
+      <h3>🏷️ Subcategories (Brands)</h3>
+      <div style="display:flex;gap:7px;margin-bottom:11px">
+        <input id="newSubC" placeholder="e.g. OPPO, VIVO..." style="flex:1;padding:8px 10px;border:1.5px solid var(--bo);border-radius:8px;font-size:.8rem;outline:none"/>
+        <button onclick="addSubC()" style="padding:8px 14px;background:var(--p);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:.8rem">+ Add</button>
+      </div>
+      <div id="subCList"></div>
+    </div>
+
     <!-- SUPPLIERS -->
     <div class="card">
       <h3>🏭 Suppliers</h3>
@@ -2084,6 +2129,7 @@ function rSetLists(){
       <button onclick="${onDel}(${i})" style="background:none;border:none;color:var(--d);cursor:pointer;font-size:.8rem;font-weight:700;padding:2px 5px;border-radius:4px">✕</button>
     </div>`).join('')||'<p style="color:var(--mu);font-size:.78rem;padding:8px 0">None added yet.</p>';
   const cl=document.getElementById('catList');if(cl)cl.innerHTML=mkList(categories,'delCat');
+  const sc=document.getElementById('subCList');if(sc)sc.innerHTML=mkList(subcats,'delSubC');
   const sl2=document.getElementById('supList');if(sl2)sl2.innerHTML=mkList(suppliers,'delSup');
   const bl=document.getElementById('brnList');if(bl)bl.innerHTML=mkList(branches,'delBrn');
 }
@@ -2097,6 +2143,16 @@ function addCat(){
 function delCat(i){
   if(!confirm('Remove category "'+categories[i]+'"?'))return;
   categories.splice(i,1);sc2();rSetLists();
+}
+function addSubC(){
+  const v=document.getElementById('newSubC').value.trim().toUpperCase();
+  if(!v)return;
+  if(subcats.includes(v))return alert('Subcategory already exists.');
+  subcats.push(v);sd2();document.getElementById('newSubC').value='';rSetLists();
+}
+function delSubC(i){
+  if(!confirm('Remove subcategory "'+subcats[i]+'"?'))return;
+  subcats.splice(i,1);sd2();rSetLists();
 }
 function addSup(){
   const v=document.getElementById('newSup').value.trim().toUpperCase();

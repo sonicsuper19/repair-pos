@@ -6,12 +6,12 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="Repair POS"/>
+<meta name="apple-mobile-web-app-title" content="Queencess POS"/>
 <meta name="theme-color" content="#2563eb"/>
 <meta name="description" content="Cellphone & Laptop Repair Shop POS"/>
 <link rel="manifest" href="manifest.json"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
-<title>Repair Shop POS</title>
+<title>Queencess Repair POS</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -229,7 +229,7 @@ tr:last-child td{border-bottom:none}
 <!-- LOGIN -->
 <div class="ls" id="loginScreen">
   <div class="lb">
-    <div class="ll"><div class="li">🔧</div><h1>Repair Shop POS</h1><p>Select account to continue</p></div>
+    <div class="ll"><div class="li"><img src="icon-192.png" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;margin:0 auto"/></div><h1>Queencess POS</h1><p>Cellphone Repair &amp; Accessories</p></div>
     <div class="ust">Who are you?</div>
     <div class="ucs" id="userCards"></div>
     <div>
@@ -252,7 +252,7 @@ tr:last-child td{border-bottom:none}
 <!-- APP -->
 <div class="sh" id="appShell">
   <header>
-    <div class="hb">🔧 Repair POS</div>
+    <div class="hb"><img src="icon-192.png" style="width:26px;height:26px;border-radius:50%;object-fit:cover"/> Queencess POS</div>
     <nav class="nt">
       <button class="on" onclick="sp('pos',this)">🛒 POS</button>
       <button id="tStocks"   onclick="sp('stocks',this)"  class="hid">📦 Stocks</button>
@@ -276,28 +276,32 @@ tr:last-child td{border-bottom:none}
   <div class="pg on" id="pg-pos">
     <div class="posl">
       <div>
-        <div class="sb" id="scanBar" style="display:flex;gap:6px;margin-bottom:10px;position:sticky;top:0;z-index:80;background:var(--bg);padding:6px 0">
-          <input id="psrch" placeholder="Type SKU then Enter, or scan..." oninput="rpg()" onkeydown="if(event.key==='Enter'){event.preventDefault();qrEnter()}" style="flex:1;width:auto;margin:0"/>
-          <button onclick="scanPos()" title="Scan barcode" style="padding:0 13px;background:var(--p);color:#fff;border:none;border-radius:9px;font-size:1rem;font-weight:800;cursor:pointer">📷</button>
-          <span id="addFlash" style="display:none;align-self:center;font-size:.7rem;font-weight:800;color:var(--a);white-space:nowrap">✓ Added</span>
-        </div>
-        <div class="ctabs" id="ctabs"></div>
-        <div class="ctabs" id="subtabs" style="margin-top:-5px"></div>
-        <div class="tp" id="tp" style="display:none">
-          <div class="tptl" id="tptl">—</div>
-          <div class="ttypes">
-            <button class="tt sale"     onclick="st('sale')">    <span class="ti">🟢</span>Sale</button>
-            <button class="tt delivery" onclick="st('delivery')"><span class="ti">🚚</span>Delivery</button>
-            <button class="tt damage"   onclick="st('damage')">  <span class="ti">⚠️</span>Damage</button>
-            <button class="tt refund"   onclick="st('refund')">  <span class="ti">↩️</span>Refund</button>
+        <!-- sticky top: scan bar + category/brand tabs + selected product panel -->
+        <div id="posTop" style="position:sticky;top:0;z-index:80;background:var(--bg);padding-bottom:4px">
+          <div class="sb" id="scanBar" style="display:flex;gap:6px;margin-bottom:8px;padding-top:6px">
+            <input id="psrch" placeholder="Type SKU then Enter, or scan..." oninput="rpg()" onkeydown="if(event.key==='Enter'){event.preventDefault();qrEnter()}" style="flex:1;width:auto;margin:0"/>
+            <button onclick="scanPos()" title="Scan barcode" style="padding:0 13px;background:var(--p);color:#fff;border:none;border-radius:9px;font-size:1rem;font-weight:800;cursor:pointer">📷</button>
+            <span id="addFlash" style="display:none;align-self:center;font-size:.7rem;font-weight:800;color:var(--a);white-space:nowrap">✓ Added</span>
           </div>
-          <div class="tfields">
-            <div><label class="fl">Qty</label><input class="fi" type="number" id="tqty" value="1" min="1"/></div>
-            <div><label class="fl">Price ₱</label><input class="fi" type="number" id="tprc" min="0"/></div>
-            <div class="fl"><label class="fl">Note / Model / Device</label><input class="fi" type="text" id="tnote" placeholder="e.g. Samsung A05, IMEI..."/></div>
+          <div class="ctabs" id="ctabs" style="margin-bottom:3px"></div>
+          <div class="ctabs" id="subtabs" style="margin-bottom:3px"></div>
+          <div class="tp" id="tp" style="display:none">
+            <div class="tptl" id="tptl">—</div>
+            <div class="ttypes">
+              <button class="tt sale"     onclick="st('sale')">    <span class="ti">🟢</span>Sale</button>
+              <button class="tt delivery" onclick="st('delivery')"><span class="ti">🚚</span>Delivery</button>
+              <button class="tt damage"   onclick="st('damage')">  <span class="ti">⚠️</span>Damage</button>
+              <button class="tt refund"   onclick="st('refund')">  <span class="ti">↩️</span>Refund</button>
+            </div>
+            <div class="tfields">
+              <div><label class="fl">Qty</label><input class="fi" type="number" id="tqty" value="1" min="1"/></div>
+              <div><label class="fl">Price ₱</label><input class="fi" type="number" id="tprc" min="0"/></div>
+              <div class="fl"><label class="fl">Note / Model / Device</label><input class="fi" type="text" id="tnote" placeholder="e.g. Samsung A05, IMEI..."/></div>
+            </div>
+            <button class="tadd" onclick="addToOrder()">➕ Add to Order</button>
           </div>
-          <button class="tadd" onclick="addToOrder()">➕ Add to Order</button>
         </div>
+        <!-- product grid scrolls below -->
         <div class="pgrid" id="pgrid"></div>
       </div>
       <div class="oc">
@@ -1505,7 +1509,7 @@ function handleScan(raw){
   }
 }
 function syncScanTop(){
-  const h=document.querySelector('header'),b=document.getElementById('scanBar');
+  const h=document.querySelector('header'),b=document.getElementById('posTop');
   if(h&&b)b.style.top=h.offsetHeight+'px';
 }
 window.addEventListener('resize',syncScanTop);

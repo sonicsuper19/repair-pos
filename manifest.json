@@ -1,7 +1,7 @@
 {
-  "name": "Repair Shop POS",
-  "short_name": "Repair POS",
-  "description": "Cellphone & Laptop Repair Shop Point of Sale System",
+  "name": "Queencess POS",
+  "short_name": "Queencess",
+  "description": "Queencess Cellphone Repair & Accessories Point of Sale",
   "start_url": "/repair-pos/index.html",
   "scope": "/repair-pos/",
   "display": "standalone",

@@ -61,7 +61,13 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 
 /* POS */
 .posl{display:grid;grid-template-columns:1fr 310px;gap:13px}
-@media(max-width:720px){.posl{grid-template-columns:1fr}.oc{order:-1}}
+@media(max-width:720px){
+  .posl{grid-template-columns:1fr}
+  .oc{order:0;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:52px;border-radius:12px 12px 0 0;z-index:150;overflow:hidden;transition:max-height .25s ease;box-shadow:0 -4px 18px rgba(0,0,0,.18)}
+  .oc.expanded{max-height:72vh}
+  .oh{cursor:pointer;user-select:none}
+  #pg-pos{padding-bottom:64px}
+}
 .sb input{width:100%;padding:8px 11px;border:1.5px solid var(--bo);border-radius:9px;font-size:.8rem;outline:none;margin-bottom:10px}
 .sb input:focus{border-color:var(--p)}
 .ctabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
@@ -304,8 +310,8 @@ tr:last-child td{border-bottom:none}
         <!-- product grid scrolls below -->
         <div class="pgrid" id="pgrid"></div>
       </div>
-      <div class="oc">
-        <div class="oh">🛒 Order <button onclick="clrOrder()">Clear</button></div>
+      <div class="oc" id="orderCol">
+        <div class="oh" onclick="toggleOrder()"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button onclick="event.stopPropagation();clrOrder()" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
         <div class="cr"><input type="text" id="cname" placeholder="Customer name (optional)"/></div>
         <div class="oi" id="oi"><div class="oe">Select product then choose type.</div></div>
         <div class="tots" id="tots" style="display:none">
@@ -1354,7 +1360,7 @@ function addToOrder(){
   selSku=null;selTxn=null;
   document.getElementById('tp').style.display='none';
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
-  rpg();ro();
+  rpg();ro();_syncOcBadge();
   flashAdded();
 }
 function flashAdded(){
@@ -1379,7 +1385,7 @@ function rmItem(lid){
       if(item.txnType==='delivery'||item.txnType==='refund') p.stock=Math.max(0,p.stock-item.qty);
     }
   }
-  order=order.filter(o=>o.lid!==lid);ro();rpg();
+  order=order.filter(o=>o.lid!==lid);ro();_syncOcBadge();rpg();
 }
 function ro(){
   const c=document.getElementById('oi');
@@ -1423,11 +1429,36 @@ function clrOrder(){
   document.getElementById('tp').style.display='none';
   document.getElementById('cname').value='';
   rpg();ro();
+  // Reset mobile order panel
+  _ocOpen=false;
+  const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
+  if(oc)oc.classList.remove('expanded');if(arr)arr.textContent='▲';
+  _syncOcBadge();
+}
+let _ocOpen=false;
+function toggleOrder(){
+  if(window.innerWidth>720)return;
+  _ocOpen=!_ocOpen;
+  const oc=document.getElementById('orderCol');
+  const arr=document.getElementById('ohArr');
+  if(oc)oc.classList.toggle('expanded',_ocOpen);
+  if(arr)arr.textContent=_ocOpen?'▼':'▲';
+}
+function _syncOcBadge(){
+  const lbl=document.getElementById('ohLbl');
+  const total=order.reduce((s,o)=>s+o.qty,0);
+  const amt=order.reduce((s,o)=>s+o.price*o.qty,0);
+  if(lbl)lbl.textContent=total>0?`🛒 Order (${total}) · ₱${amt.toLocaleString()}`:'🛒 Order';
+  if(total>0&&window.innerWidth<=720&&!_ocOpen){
+    _ocOpen=true;
+    const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
+    if(oc)oc.classList.add('expanded');if(arr)arr.textContent='▼';
+  }
 }
 function spay(m){
   selPay=m;
   ['Cash','GCash','PayMaya'].forEach(x=>document.getElementById('p'+x).classList.toggle('on',x===m));
-  ro();
+  ro();_syncOcBadge();
 }
 function charge(){
   if(!order.length)return;

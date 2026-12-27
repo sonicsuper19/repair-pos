@@ -298,20 +298,20 @@ tr:last-child td{border-bottom:none}
       <div class="oc" id="orderCol">
         <div class="oh" onclick="toggleOrder()"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button onclick="event.stopPropagation();clrOrder()" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
         <!-- product action panel lives HERE so it's always visible in the drawer -->
-        <div class="tp" id="tp" style="display:none;border-bottom:1px solid var(--bo);padding:10px 13px">
-          <div class="tptl" id="tptl">—</div>
-          <div class="ttypes">
-            <button class="tt sale"     onclick="st('sale')">    <span class="ti">🟢</span>Sale</button>
-            <button class="tt delivery" onclick="st('delivery')"><span class="ti">🚚</span>Delivery</button>
-            <button class="tt damage"   onclick="st('damage')">  <span class="ti">⚠️</span>Damage</button>
-            <button class="tt refund"   onclick="st('refund')">  <span class="ti">↩️</span>Refund</button>
+        <div class="tp" id="tp" style="display:none;border-bottom:1px solid var(--bo);padding:8px 13px">
+          <div class="tptl" id="tptl" style="font-size:.72rem;margin-bottom:6px">—</div>
+          <div class="ttypes" style="grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px">
+            <button class="tt sale"     onclick="st('sale')"    style="padding:6px 2px"><span class="ti" style="font-size:.9rem">🟢</span>Sale</button>
+            <button class="tt delivery" onclick="st('delivery')" style="padding:6px 2px"><span class="ti" style="font-size:.9rem">🚚</span>Delivery</button>
+            <button class="tt damage"   onclick="st('damage')"  style="padding:6px 2px"><span class="ti" style="font-size:.9rem">⚠️</span>Damage</button>
+            <button class="tt refund"   onclick="st('refund')"  style="padding:6px 2px"><span class="ti" style="font-size:.9rem">↩️</span>Refund</button>
           </div>
-          <div class="tfields">
-            <div><label class="fl">Qty</label><input class="fi" type="number" id="tqty" value="1" min="1"/></div>
-            <div><label class="fl">Price ₱</label><input class="fi" type="number" id="tprc" min="0"/></div>
-            <div class="fl"><label class="fl">Note / Model / Device</label><input class="fi" type="text" id="tnote" placeholder="e.g. Samsung A05, IMEI..."/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:7px">
+            <div class="fg" style="margin:0"><label>Qty</label><input class="fi" type="number" id="tqty" value="1" min="1" style="padding:5px 7px"/></div>
+            <div class="fg" style="margin:0"><label>Price ₱</label><input class="fi" type="number" id="tprc" min="0" style="padding:5px 7px"/></div>
+            <div class="fg" style="margin:0"><label>Note</label><input class="fi" type="text" id="tnote" placeholder="Device..." style="padding:5px 7px"/></div>
           </div>
-          <button class="tadd" onclick="addToOrder()">➕ Add to Order</button>
+          <button class="tadd" onclick="addToOrder()" style="padding:9px">➕ Add to Order</button>
         </div>
         <div class="cr"><input type="text" id="cname" placeholder="Customer name (optional)"/></div>
         <div class="oi" id="oi"><div class="oe">Select product then choose type.</div></div>
@@ -1440,12 +1440,7 @@ function clrOrder(){
 }
 let _ocOpen=false;
 function toggleOrder(){
-  if(window.innerWidth>720)return;
-  _ocOpen=!_ocOpen;
-  const oc=document.getElementById('orderCol');
-  const arr=document.getElementById('ohArr');
-  if(oc)oc.classList.toggle('expanded',_ocOpen);
-  if(arr)arr.textContent=_ocOpen?'▼':'▲';
+  if(_ocOpen){_ocCollapse();}else{_ocExpand();}
 }
 function _syncOcBadge(){
   const lbl=document.getElementById('ohLbl');

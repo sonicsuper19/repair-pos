@@ -63,10 +63,10 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .posl{display:grid;grid-template-columns:1fr 310px;gap:13px}
 @media(max-width:720px){
   .posl{grid-template-columns:1fr}
-  .oc{order:0;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:52px;border-radius:12px 12px 0 0;z-index:150;overflow:hidden;transition:max-height .25s ease;box-shadow:0 -4px 18px rgba(0,0,0,.18)}
+  .oc{order:0;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:48px;border-radius:12px 12px 0 0;z-index:150;overflow:hidden;transition:max-height .3s cubic-bezier(.4,0,.2,1);box-shadow:0 -3px 14px rgba(0,0,0,.15)}
   .oc.expanded{max-height:72vh}
   .oh{cursor:pointer;user-select:none}
-  #pg-pos{padding-bottom:64px}
+  #pg-pos{padding-bottom:56px}
 }
 .sb input{width:100%;padding:8px 11px;border:1.5px solid var(--bo);border-radius:9px;font-size:.8rem;outline:none;margin-bottom:10px}
 .sb input:focus{border-color:var(--p)}
@@ -1325,12 +1325,7 @@ function selP(sku){
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
   document.getElementById('tp').style.display='block';
   rpg();
-  // On mobile: open the order drawer so the panel is visible
-  if(window.innerWidth<=720&&!_ocOpen){
-    _ocOpen=true;
-    const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
-    if(oc)oc.classList.add('expanded');if(arr)arr.textContent='▼';
-  }
+  _ocExpand();
   const tp=document.getElementById('tp');
   if(tp)setTimeout(()=>tp.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1370,6 +1365,7 @@ function addToOrder(){
   document.getElementById('tp').style.display='none';
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
   rpg();ro();_syncOcBadge();
+  _ocCollapse();
   flashAdded();
 }
 function flashAdded(){
@@ -1439,9 +1435,7 @@ function clrOrder(){
   document.getElementById('cname').value='';
   rpg();ro();
   // Reset mobile order panel
-  _ocOpen=false;
-  const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
-  if(oc)oc.classList.remove('expanded');if(arr)arr.textContent='▲';
+  _ocCollapse();
   _syncOcBadge();
 }
 let _ocOpen=false;
@@ -1458,13 +1452,19 @@ function _syncOcBadge(){
   const total=order.reduce((s,o)=>s+o.qty,0);
   const amt=order.reduce((s,o)=>s+o.price*o.qty,0);
   if(lbl)lbl.textContent=total>0?`🛒 Order (${total}) · ₱${amt.toLocaleString()}`:'🛒 Order';
-  if(total>0&&window.innerWidth<=720&&!_ocOpen){
-    _ocOpen=true;
-    const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
-    if(oc)oc.classList.add('expanded');if(arr)arr.textContent='▼';
-  }
 }
-function spay(m){
+function _ocExpand(){
+  if(window.innerWidth>720)return;
+  _ocOpen=true;
+  const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
+  if(oc)oc.classList.add('expanded');if(arr)arr.textContent='▼';
+}
+function _ocCollapse(){
+  if(window.innerWidth>720)return;
+  _ocOpen=false;
+  const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
+  if(oc)oc.classList.remove('expanded');if(arr)arr.textContent='▲';
+}function spay(m){
   selPay=m;
   ['Cash','GCash','PayMaya'].forEach(x=>document.getElementById('p'+x).classList.toggle('on',x===m));
   ro();_syncOcBadge();

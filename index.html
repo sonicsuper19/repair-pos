@@ -1449,13 +1449,11 @@ function _syncOcBadge(){
   if(lbl)lbl.textContent=total>0?`🛒 Order (${total}) · ₱${amt.toLocaleString()}`:'🛒 Order';
 }
 function _ocExpand(){
-  if(window.innerWidth>720)return;
   _ocOpen=true;
   const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
   if(oc)oc.classList.add('expanded');if(arr)arr.textContent='▼';
 }
 function _ocCollapse(){
-  if(window.innerWidth>720)return;
   _ocOpen=false;
   const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
   if(oc)oc.classList.remove('expanded');if(arr)arr.textContent='▲';

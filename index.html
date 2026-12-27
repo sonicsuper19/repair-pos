@@ -63,9 +63,9 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .posl{display:grid;grid-template-columns:1fr 310px;gap:13px}
 @media(max-width:720px){
   .posl{grid-template-columns:1fr}
-  .oc{order:0;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:48px;border-radius:12px 12px 0 0;z-index:150;overflow:hidden;transition:max-height .3s cubic-bezier(.4,0,.2,1);box-shadow:0 -3px 14px rgba(0,0,0,.15)}
-  .oc.expanded{max-height:72vh}
-  .oh{cursor:pointer;user-select:none}
+  .oc{order:0;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:52px;border-radius:12px 12px 0 0;z-index:150;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1);box-shadow:0 -3px 14px rgba(0,0,0,.18)}
+  .oc.expanded{max-height:75vh;overflow-y:auto}
+  .oh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
   #pg-pos{padding-bottom:56px}
 }
 .sb input{width:100%;padding:8px 11px;border:1.5px solid var(--bo);border-radius:9px;font-size:.8rem;outline:none;margin-bottom:10px}
@@ -296,7 +296,7 @@ tr:last-child td{border-bottom:none}
         <div class="pgrid" id="pgrid"></div>
       </div>
       <div class="oc" id="orderCol">
-        <div class="oh" onclick="toggleOrder()"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button onclick="event.stopPropagation();clrOrder()" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
+        <div class="oh" onclick="toggleOrder()" ontouchend="toggleOrder(event);event.preventDefault()"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button onclick="event.stopPropagation();clrOrder()" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
         <!-- product action panel lives HERE so it's always visible in the drawer -->
         <div class="tp" id="tp" style="display:none;border-bottom:1px solid var(--bo);padding:8px 13px">
           <div class="tptl" id="tptl" style="font-size:.72rem;margin-bottom:6px">—</div>
@@ -1439,7 +1439,11 @@ function clrOrder(){
   _syncOcBadge();
 }
 let _ocOpen=false;
+let _ocToggleLock=false;
 function toggleOrder(){
+  if(_ocToggleLock)return;
+  _ocToggleLock=true;
+  setTimeout(()=>{_ocToggleLock=false;},400);
   if(_ocOpen){_ocCollapse();}else{_ocExpand();}
 }
 function _syncOcBadge(){
@@ -1451,12 +1455,14 @@ function _syncOcBadge(){
 function _ocExpand(){
   _ocOpen=true;
   const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
-  if(oc)oc.classList.add('expanded');if(arr)arr.textContent='▼';
+  if(oc){oc.classList.add('expanded');}
+  if(arr)arr.textContent='▼';
 }
 function _ocCollapse(){
   _ocOpen=false;
   const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
-  if(oc)oc.classList.remove('expanded');if(arr)arr.textContent='▲';
+  if(oc){oc.classList.remove('expanded');}
+  if(arr)arr.textContent='▲';
 }function spay(m){
   selPay=m;
   ['Cash','GCash','PayMaya'].forEach(x=>document.getElementById('p'+x).classList.toggle('on',x===m));

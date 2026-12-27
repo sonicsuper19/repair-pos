@@ -282,7 +282,7 @@ tr:last-child td{border-bottom:none}
   <div class="pg on" id="pg-pos">
     <div class="posl">
       <div>
-        <!-- sticky top: scan bar + category/brand tabs + selected product panel -->
+        <!-- sticky top: scan bar + category/brand tabs only -->
         <div id="posTop" style="position:sticky;top:0;z-index:80;background:var(--bg);padding-bottom:4px">
           <div class="sb" id="scanBar" style="display:flex;gap:6px;margin-bottom:8px;padding-top:6px">
             <input id="psrch" placeholder="Type SKU then Enter, or scan..." oninput="rpg()" onkeydown="if(event.key==='Enter'){event.preventDefault();qrEnter()}" style="flex:1;width:auto;margin:0"/>
@@ -291,27 +291,28 @@ tr:last-child td{border-bottom:none}
           </div>
           <div class="ctabs" id="ctabs" style="margin-bottom:3px"></div>
           <div class="ctabs" id="subtabs" style="margin-bottom:3px"></div>
-          <div class="tp" id="tp" style="display:none">
-            <div class="tptl" id="tptl">—</div>
-            <div class="ttypes">
-              <button class="tt sale"     onclick="st('sale')">    <span class="ti">🟢</span>Sale</button>
-              <button class="tt delivery" onclick="st('delivery')"><span class="ti">🚚</span>Delivery</button>
-              <button class="tt damage"   onclick="st('damage')">  <span class="ti">⚠️</span>Damage</button>
-              <button class="tt refund"   onclick="st('refund')">  <span class="ti">↩️</span>Refund</button>
-            </div>
-            <div class="tfields">
-              <div><label class="fl">Qty</label><input class="fi" type="number" id="tqty" value="1" min="1"/></div>
-              <div><label class="fl">Price ₱</label><input class="fi" type="number" id="tprc" min="0"/></div>
-              <div class="fl"><label class="fl">Note / Model / Device</label><input class="fi" type="text" id="tnote" placeholder="e.g. Samsung A05, IMEI..."/></div>
-            </div>
-            <button class="tadd" onclick="addToOrder()">➕ Add to Order</button>
-          </div>
         </div>
         <!-- product grid scrolls below -->
         <div class="pgrid" id="pgrid"></div>
       </div>
       <div class="oc" id="orderCol">
         <div class="oh" onclick="toggleOrder()"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button onclick="event.stopPropagation();clrOrder()" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
+        <!-- product action panel lives HERE so it's always visible in the drawer -->
+        <div class="tp" id="tp" style="display:none;border-bottom:1px solid var(--bo);padding:10px 13px">
+          <div class="tptl" id="tptl">—</div>
+          <div class="ttypes">
+            <button class="tt sale"     onclick="st('sale')">    <span class="ti">🟢</span>Sale</button>
+            <button class="tt delivery" onclick="st('delivery')"><span class="ti">🚚</span>Delivery</button>
+            <button class="tt damage"   onclick="st('damage')">  <span class="ti">⚠️</span>Damage</button>
+            <button class="tt refund"   onclick="st('refund')">  <span class="ti">↩️</span>Refund</button>
+          </div>
+          <div class="tfields">
+            <div><label class="fl">Qty</label><input class="fi" type="number" id="tqty" value="1" min="1"/></div>
+            <div><label class="fl">Price ₱</label><input class="fi" type="number" id="tprc" min="0"/></div>
+            <div class="fl"><label class="fl">Note / Model / Device</label><input class="fi" type="text" id="tnote" placeholder="e.g. Samsung A05, IMEI..."/></div>
+          </div>
+          <button class="tadd" onclick="addToOrder()">➕ Add to Order</button>
+        </div>
         <div class="cr"><input type="text" id="cname" placeholder="Customer name (optional)"/></div>
         <div class="oi" id="oi"><div class="oe">Select product then choose type.</div></div>
         <div class="tots" id="tots" style="display:none">
@@ -1324,6 +1325,14 @@ function selP(sku){
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
   document.getElementById('tp').style.display='block';
   rpg();
+  // On mobile: open the order drawer so the panel is visible
+  if(window.innerWidth<=720&&!_ocOpen){
+    _ocOpen=true;
+    const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
+    if(oc)oc.classList.add('expanded');if(arr)arr.textContent='▼';
+  }
+  const tp=document.getElementById('tp');
+  if(tp)setTimeout(()=>tp.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function st(t){

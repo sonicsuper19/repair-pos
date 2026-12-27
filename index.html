@@ -296,7 +296,7 @@ tr:last-child td{border-bottom:none}
         <div class="pgrid" id="pgrid"></div>
       </div>
       <div class="oc" id="orderCol">
-        <div class="oh" onclick="toggleOrder()" ontouchend="toggleOrder(event);event.preventDefault()"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button onclick="event.stopPropagation();clrOrder()" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
+        <div class="oh" id="ohBar"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button id="clrBtn" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
         <!-- product action panel lives HERE so it's always visible in the drawer -->
         <div class="tp" id="tp" style="display:none;border-bottom:1px solid var(--bo);padding:8px 13px">
           <div class="tptl" id="tptl" style="font-size:.72rem;margin-bottom:6px">—</div>
@@ -1463,7 +1463,25 @@ function _ocCollapse(){
   const oc=document.getElementById('orderCol');const arr=document.getElementById('ohArr');
   if(oc){oc.classList.remove('expanded');}
   if(arr)arr.textContent='▲';
-}function spay(m){
+}
+// Wire up the order bar once DOM is ready -- pointer events only (no double-fire)
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.getElementById('ohBar');
+  var clrBtn=document.getElementById('clrBtn');
+  if(bar){
+    bar.addEventListener('pointerup',function(e){
+      if(e.target===clrBtn||clrBtn.contains(e.target))return;
+      e.preventDefault();
+      toggleOrder();
+    });
+  }
+  if(clrBtn){
+    clrBtn.addEventListener('pointerup',function(e){
+      e.stopPropagation();
+      clrOrder();
+    });
+  }
+});function spay(m){
   selPay=m;
   ['Cash','GCash','PayMaya'].forEach(x=>document.getElementById('p'+x).classList.toggle('on',x===m));
   ro();_syncOcBadge();

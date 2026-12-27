@@ -1,5 +1,5 @@
 // Service Worker — Repair Shop POS
-const CACHE = 'repair-pos-v13';
+const CACHE = 'repair-pos-v14';
 const ASSETS = [
   '/repair-pos/',
   '/repair-pos/index.html',

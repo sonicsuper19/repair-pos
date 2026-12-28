@@ -1605,22 +1605,6 @@ function _ocCollapse(){
   if(arr)arr.textContent='▲';
 }
 // Wire up the order bar once DOM is ready -- pointer events only (no double-fire)
-document.addEventListener('DOMContentLoaded',function(){
-  var bar=document.getElementById('ohBar');
-  var clrBtn=document.getElementById('clrBtn');
-  if(bar){
-    bar.addEventListener('pointerup',function(e){
-      if(e.target===clrBtn||clrBtn.contains(e.target))return;
-      e.preventDefault();
-      toggleOrder();
-    });
-  }
-  if(clrBtn){
-    clrBtn.addEventListener('pointerup',function(e){
-      e.stopPropagation();
-      clrOrder();
-    });
-  }
 });function spay(m){
   selPay=m;
   ['Cash','GCash','PayMaya'].forEach(x=>{

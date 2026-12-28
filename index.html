@@ -1516,7 +1516,7 @@ function _syncModalOrder(){
       </div>
       <div class="oqt">×${i.qty}</div>
       <div class="oamt">₱${(i.price*i.qty).toLocaleString()}</div>
-      <button class="rmb" onclick="event.stopPropagation();rmItem(${i.lid})">✕</button>
+      <button style="min-width:44px;min-height:44px;background:#ef4444;border:none;border-radius:8px;color:#fff;font-size:1.1rem;font-weight:800;cursor:pointer;flex-shrink:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent" onclick="event.stopPropagation();rmItem(${i.lid})">✕</button>
     </div>`).join('');
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);
   if(document.getElementById('omSv'))document.getElementById('omSv').textContent='₱'+total.toLocaleString();

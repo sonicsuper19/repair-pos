@@ -1340,7 +1340,7 @@ function rpg(){
       onclick="${outOfStock?'alertOos(\''+p.name+'\')':'selP('+p.sku+')'}"
       style="${outOfStock?'opacity:.45;cursor:not-allowed;':''}">
       ${io>0?`<div class="sbdg">${io}</div>`:''}
-      ${outOfStock?'<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(239,68,68,.08);"><span style="font-size:.7rem;font-weight:800;color:var(--d);background:#fff;padding:3px 7px;border-radius:6px;border:1.5px solid var(--d)">OUT</span></div>':''}
+      ${outOfStock?'<div style="position:absolute;top:4px;left:4px;background:var(--d);color:#fff;font-size:.6rem;font-weight:800;padding:2px 5px;border-radius:5px;z-index:2;line-height:1.4">OUT</div>':''}
       <div class="psku">SKU ${p.sku}</div>
       <div class="pic">${p.icon||'🔧'}</div>
       <div class="pnm">${p.name}</div>

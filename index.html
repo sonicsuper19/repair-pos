@@ -69,8 +69,19 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 /* Floating cart button (mobile only) */
 #cartFab{display:none}
 @media(max-width:720px){
-  #cartFab{display:flex;align-items:center;justify-content:center;gap:7px;position:fixed;bottom:18px;right:16px;z-index:200;background:var(--p);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:.85rem;font-weight:700;box-shadow:0 4px 18px rgba(37,99,235,.45);cursor:pointer;-webkit-tap-highlight-color:transparent}
-  #cartFab .fab-count{background:#fff;color:var(--p);border-radius:50px;padding:1px 8px;font-size:.78rem;font-weight:800}
+  #cartFab{display:flex;align-items:center;justify-content:center;gap:7px;position:fixed;overflow:visible;bottom:18px;right:16px;z-index:200;background:var(--p);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:.85rem;font-weight:700;box-shadow:0 4px 18px rgba(37,99,235,.45);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #cartFab .fab-count{
+    position:absolute;
+    top:-8px;right:-8px;
+    background:#ef4444;
+    color:#fff;
+    border-radius:50%;
+    width:22px;height:22px;
+    font-size:.72rem;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid #fff;
+    box-shadow:0 2px 6px rgba(0,0,0,.25);
+  }
 }
 /* Order modal (mobile) */
 #orderModal{display:none;position:fixed;inset:0;z-index:300;background:var(--bg);flex-direction:column;overflow:hidden}
@@ -344,8 +355,9 @@ tr:last-child td{border-bottom:none}
   </div>
 
   <!-- MOBILE CART FAB -->
-  <button id="cartFab" onclick="openOrderModal()">
-    🛒 <span id="fabLbl">Order</span> <span class="fab-count" id="fabCount" style="display:none">0</span>
+  <button id="cartFab" onclick="openOrderModal()" style="position:relative">
+    🛒
+    <span class="fab-count" id="fabCount" style="display:none">0</span>
   </button>
 
   <!-- MOBILE ORDER MODAL -->

@@ -2458,12 +2458,10 @@ function delBrn(i){
 // ═══════════════════════
 ruck();
 
-// Register Service Worker (PWA offline support)
+// Unregister any old service workers (prevents stale cache issues)
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/repair-pos/sw.js', {scope: '/repair-pos/'})
-      .then(() => console.log('SW registered'))
-      .catch(e => console.log('SW error:', e));
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    regs.forEach(r => r.unregister());
   });
 }
 

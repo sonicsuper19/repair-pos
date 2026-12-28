@@ -1873,13 +1873,22 @@ function renderRestock(){
   <div class="rs-layout">
     <div class="card">
       <h3>🔄 Add Restock / Purchase</h3>
-      <div class="fg"><label>SKU/UPC</label>
-        <input id="rSku" type="number" placeholder="e.g. 10050" oninput="rsSkuFill()"/>
-        <button class="xbtn" style="margin:5px 0 0" onclick="scanInto('rSku')">?? Scan barcode into SKU</button>
+      <div style="display:flex;gap:6px;margin-bottom:10px">
+        <button id="rModeSkuBtn" onclick="rsSetMode('sku')" style="flex:1;padding:7px;border-radius:8px;border:2px solid var(--p);background:var(--p);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer">🔢 By SKU</button>
+        <button id="rModeNmBtn"  onclick="rsSetMode('name')" style="flex:1;padding:7px;border-radius:8px;border:2px solid var(--bo);background:var(--bg);color:var(--t);font-weight:700;font-size:.78rem;cursor:pointer">🔤 By Name</button>
       </div>
-      <div class="fg" style="position:relative"><label>Product Name</label>
-        <input id="rNm" placeholder="Type name or leave blank" autocomplete="off" oninput="rsNmSearch()" onfocus="rsNmSearch()" onblur="setTimeout(()=>{const d=document.getElementById('rNmDrop');if(d)d.style.display='none'},200)"/>
+      <div id="rSkuWrap" class="fg">
+        <label>SKU/UPC</label>
+        <input id="rSku" type="number" placeholder="e.g. 10050" oninput="rsSkuFill()"/>
+        <button class="xbtn" style="margin:5px 0 0" onclick="scanInto('rSku')">📷 Scan barcode into SKU</button>
+      </div>
+      <div id="rNmWrap" class="fg" style="position:relative;display:none">
+        <label>Product Name</label>
+        <input id="rNm" placeholder="Type to search..." autocomplete="off" oninput="rsNmSearch()" onfocus="rsNmSearch()" onblur="setTimeout(()=>{const d=document.getElementById('rNmDrop');if(d)d.style.display='none'},200)"/>
         <div id="rNmDrop" style="display:none;position:absolute;left:0;right:0;top:100%;background:var(--card);border:1.5px solid var(--p);border-radius:0 0 8px 8px;z-index:50;max-height:180px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.12)"></div>
+      </div>
+      <div class="fg"><label>Selected Product</label>
+        <div id="rSelProd" style="padding:7px 10px;border-radius:8px;background:var(--bg);border:1.5px solid var(--bo);font-size:.8rem;color:var(--mu);min-height:34px">— none selected —</div>
       </div>
       <div class="fgr">
         <div class="fg"><label>Qty</label><input id="rQty" type="number" placeholder="1" value="1"/></div>
@@ -1907,20 +1916,73 @@ function renderRestock(){
     </div>
   </div>`;
   rrst();
+  rsSetMode('sku');
 }
-function rsAutoFill(){
+let _rMode='sku';
+let _rSelSku=null;
+function rsSetMode(m){
+  _rMode=m;_rSelSku=null;
+  const skuW=document.getElementById('rSkuWrap');
+  const nmW=document.getElementById('rNmWrap');
+  const skuBtn=document.getElementById('rModeSkuBtn');
+  const nmBtn=document.getElementById('rModeNmBtn');
+  if(m==='sku'){
+    if(skuW)skuW.style.display='';
+    if(nmW)nmW.style.display='none';
+    if(skuBtn){skuBtn.style.background='var(--p)';skuBtn.style.color='#fff';skuBtn.style.borderColor='var(--p)';}
+    if(nmBtn){nmBtn.style.background='var(--bg)';nmBtn.style.color='var(--t)';nmBtn.style.borderColor='var(--bo)';}
+  } else {
+    if(skuW)skuW.style.display='none';
+    if(nmW)nmW.style.display='';
+    if(nmBtn){nmBtn.style.background='var(--p)';nmBtn.style.color='#fff';nmBtn.style.borderColor='var(--p)';}
+    if(skuBtn){skuBtn.style.background='var(--bg)';skuBtn.style.color='var(--t)';skuBtn.style.borderColor='var(--bo)';}
+    setTimeout(()=>{const i=document.getElementById('rNm');if(i)i.focus();},80);
+  }
+  rsUpdateSelDisplay(null);
+}
+function rsUpdateSelDisplay(p){
+  const el=document.getElementById('rSelProd');
+  if(!el)return;
+  if(!p){el.textContent='— none selected —';el.style.color='var(--mu)';return;}
+  el.innerHTML=`<b>${p.icon||'📦'} ${p.name}</b> <span style="color:var(--mu);font-size:.72rem">SKU ${p.sku} · Stock ${p.stock>=99?'Service':p.stock} · Cost ₱${(p.cost||0).toLocaleString()}</span>`;
+  el.style.color='var(--t)';
+}
+function rsSkuFill(){
   const sku=parseInt(document.getElementById('rSku').value);
   const p=products.find(x=>x.sku===sku);
-  document.getElementById('rNm').value=p?p.name:'';
-  document.getElementById('rPrc').value=p?p.cost:'';
+  _rSelSku=p?p.sku:null;
+  rsUpdateSelDisplay(p||null);
+  if(p){document.getElementById('rPrc').value=p.cost;}
+  else{document.getElementById('rPrc').value='';}
+}
+function rsNmSearch(){
+  const q=(document.getElementById('rNm').value||'').toLowerCase().trim();
+  const d=document.getElementById('rNmDrop');if(!d)return;
+  if(!q){d.style.display='none';return;}
+  const hits=products.filter(p=>p.name.toLowerCase().includes(q)||String(p.sku).includes(q)).slice(0,8);
+  if(!hits.length){d.style.display='none';return;}
+  d.innerHTML=hits.map(p=>`<div style="padding:9px 12px;cursor:pointer;font-size:.8rem;border-bottom:1px solid var(--bo)" onmousedown="rsPickProd(${p.sku})">${p.icon||'📦'} <b>${p.name}</b> <span style="color:var(--mu);font-size:.72rem">SKU ${p.sku}</span></div>`).join('');
+  d.style.display='block';
+}
+function rsPickProd(sku){
+  const p=products.find(x=>x.sku===sku);if(!p)return;
+  _rSelSku=p.sku;
+  const nm=document.getElementById('rNm');if(nm)nm.value=p.name;
+  document.getElementById('rPrc').value=p.cost;
+  const d=document.getElementById('rNmDrop');if(d)d.style.display='none';
+  rsUpdateSelDisplay(p);
 }
 function saveRestock(){
-  let sku=parseInt(document.getElementById('rSku').value);
-  const nm=(document.getElementById('rNm').value||'').trim();
-  let p=products.find(x=>x.sku===sku);
-  if(!p&&nm)p=products.find(x=>x.name.toLowerCase()===nm.toLowerCase());
-  if(!p)return alert('Product not found. Check the SKU or name.');
-  sku=p.sku;
+  let p=null;
+  if(_rMode==='sku'){
+    const sku=parseInt(document.getElementById('rSku').value);
+    p=products.find(x=>x.sku===sku);
+    if(!p)return alert('SKU not found. Check Stocks tab.');
+  } else {
+    if(!_rSelSku)return alert('Pick a product from the dropdown first.');
+    p=products.find(x=>x.sku===_rSelSku);
+    if(!p)return alert('Product not found.');
+  }
   const qty=parseInt(document.getElementById('rQty').value)||1;
   const prc=parseFloat(document.getElementById('rPrc').value)||0;
   const sup=document.getElementById('rSup').value;
@@ -1929,12 +1991,12 @@ function saveRestock(){
   const note=document.getElementById('rNote').value.trim();
   const rid=nxRid++;
   const now=new Date().toLocaleString('en-PH');
-  restocks.unshift({rid,sku,name:p.name,qty,price:prc,supplier:sup,branch:brn,batch,note,date:now,user:session.name});
+  restocks.unshift({rid,sku:p.sku,name:p.name,qty,price:prc,supplier:sup,branch:brn,batch,note,date:now,user:session.name});
   sr2();
-  // update stock
   if(p.stock<99){p.stock+=qty;sp2();}
   ['rSku','rQty','rPrc','rBatch','rNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-  document.getElementById('rNm').value='';
+  const nm=document.getElementById('rNm');if(nm)nm.value='';
+  _rSelSku=null;rsUpdateSelDisplay(null);
   rrst();rpg();
 }
 function rrst(){

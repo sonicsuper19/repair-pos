@@ -63,11 +63,21 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .posl{display:grid;grid-template-columns:1fr 310px;gap:13px}
 @media(max-width:720px){
   .posl{grid-template-columns:1fr}
-  .oc{order:0;position:fixed;bottom:0;left:0;right:0;top:auto;max-height:52px;border-radius:12px 12px 0 0;z-index:150;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1);box-shadow:0 -3px 14px rgba(0,0,0,.18)}
-  .oc.expanded{max-height:75vh;overflow-y:auto}
-  .oh{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-  #pg-pos{padding-bottom:56px}
+  .oc{display:none!important}
+  #pg-pos{padding-bottom:80px}
 }
+/* Floating cart button (mobile only) */
+#cartFab{display:none}
+@media(max-width:720px){
+  #cartFab{display:flex;align-items:center;justify-content:center;gap:7px;position:fixed;bottom:18px;right:16px;z-index:200;background:var(--p);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:.85rem;font-weight:700;box-shadow:0 4px 18px rgba(37,99,235,.45);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #cartFab .fab-count{background:#fff;color:var(--p);border-radius:50px;padding:1px 8px;font-size:.78rem;font-weight:800}
+}
+/* Order modal (mobile) */
+#orderModal{display:none;position:fixed;inset:0;z-index:300;background:var(--bg);flex-direction:column;overflow:hidden}
+#orderModal.open{display:flex}
+#omHead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bo);background:var(--card)}
+#omHead h2{flex:1;margin:0;font-size:1rem}
+#omBody{flex:1;overflow-y:auto;padding:12px 16px}
 .sb input{width:100%;padding:8px 11px;border:1.5px solid var(--bo);border-radius:9px;font-size:.8rem;outline:none;margin-bottom:10px}
 .sb input:focus{border-color:var(--p)}
 .ctabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
@@ -328,6 +338,39 @@ tr:last-child td{border-bottom:none}
           </div>
           <button class="cbtn" id="cbtn" onclick="charge()" disabled>Charge ₱0</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE CART FAB -->
+  <button id="cartFab" onclick="openOrderModal()">
+    🛒 <span id="fabLbl">Order</span> <span class="fab-count" id="fabCount" style="display:none">0</span>
+  </button>
+
+  <!-- MOBILE ORDER MODAL -->
+  <div id="orderModal">
+    <div id="omHead">
+      <button onclick="closeOrderModal()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--d)">✕</button>
+      <h2>🛒 Order</h2>
+      <button onclick="clrOrder()" style="background:none;border:none;font-size:.8rem;font-weight:700;color:var(--danger,#dc2626);cursor:pointer">Clear</button>
+    </div>
+    <div id="omBody">
+      <!-- tp panel cloned here on mobile -->
+      <div id="omTp"></div>
+      <div class="cr" style="margin-top:10px"><input type="text" id="cname2" placeholder="Customer name (optional)" oninput="document.getElementById('cname').value=this.value"/></div>
+      <div class="oi" id="omOi"><div class="oe">No items yet. Go back and pick a product.</div></div>
+      <div class="tots" id="omTots" style="display:none;margin-top:8px">
+        <div class="tr"><span>Subtotal</span><span id="omSv">₱0</span></div>
+        <div class="tr gd"><span>TOTAL</span><span id="omTv">₱0</span></div>
+      </div>
+      <div class="ps" style="margin-top:10px">
+        <div class="pl">Payment</div>
+        <div class="pbs">
+          <button class="pbtn on" id="omCash"    onclick="spay('Cash')">💵 Cash</button>
+          <button class="pbtn"    id="omGCash"   onclick="spay('GCash')">📱 GCash</button>
+          <button class="pbtn"    id="omPayMaya" onclick="spay('PayMaya')">💳 PayMaya</button>
+        </div>
+        <button class="cbtn" id="omCbtn" onclick="charge()" disabled style="margin-top:8px">Charge ₱0</button>
       </div>
     </div>
   </div>
@@ -1325,10 +1368,25 @@ function selP(sku){
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
   document.getElementById('tp').style.display='block';
   rpg();
-  _ocExpand();
-  const tp=document.getElementById('tp');
-  if(tp)setTimeout(()=>tp.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
-  window.scrollTo({top:0,behavior:'smooth'});
+  // On mobile: open modal and show product panel there
+  if(window.innerWidth<=720){
+    openOrderModal();
+    // Clone tp content into omTp
+    const tp=document.getElementById('tp');
+    const omTp=document.getElementById('omTp');
+    if(omTp&&tp){
+      omTp.innerHTML=tp.innerHTML;
+      omTp.style.display='block';
+      omTp.style.borderBottom='1px solid var(--bo)';
+      omTp.style.paddingBottom='10px';
+      omTp.style.marginBottom='10px';
+    }
+  } else {
+    _ocExpand();
+    const tp=document.getElementById('tp');
+    if(tp)setTimeout(()=>tp.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
 }
 function st(t){
   selTxn=t;
@@ -1366,6 +1424,7 @@ function addToOrder(){
   document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
   rpg();ro();_syncOcBadge();
   _ocCollapse();
+  flashAdded();
   flashAdded();
 }
 function flashAdded(){
@@ -1433,9 +1492,11 @@ function clrOrder(){
   order=[];selSku=null;selTxn=null;
   document.getElementById('tp').style.display='none';
   document.getElementById('cname').value='';
+  if(document.getElementById('cname2'))document.getElementById('cname2').value='';
   rpg();ro();
-  // Reset mobile order panel
+  // Reset mobile
   _ocCollapse();
+  closeOrderModal();
   _syncOcBadge();
 }
 let _ocOpen=false;
@@ -1447,10 +1508,89 @@ function toggleOrder(){
   if(_ocOpen){_ocCollapse();}else{_ocExpand();}
 }
 function _syncOcBadge(){
-  const lbl=document.getElementById('ohLbl');
   const total=order.reduce((s,o)=>s+o.qty,0);
   const amt=order.reduce((s,o)=>s+o.price*o.qty,0);
+  // Sync desktop badge
+  const lbl=document.getElementById('ohLbl');
   if(lbl)lbl.textContent=total>0?`🛒 Order (${total}) · ₱${amt.toLocaleString()}`:'🛒 Order';
+  // Sync FAB
+  const fabLbl=document.getElementById('fabLbl');
+  const fabCount=document.getElementById('fabCount');
+  if(fabLbl)fabLbl.textContent=total>0?`₱${amt.toLocaleString()}`:'Order';
+  if(fabCount){fabCount.textContent=total;fabCount.style.display=total>0?'inline':'none';}
+  // Sync modal order list
+  _syncModalOrder();
+}
+function _syncModalOrder(){
+  const isMobile=window.innerWidth<=720;
+  if(!isMobile)return;
+  const tl={sale:'Sale',delivery:'Delivery',damage:'Damage',refund:'Refund'};
+  const oi=document.getElementById('omOi');
+  const tots=document.getElementById('omTots');
+  const cbtn=document.getElementById('omCbtn');
+  if(!oi)return;
+  if(!order.length){
+    oi.innerHTML='<div class="oe">No items yet. Go back and pick a product.</div>';
+    if(tots)tots.style.display='none';
+    if(cbtn){cbtn.disabled=true;cbtn.textContent='Charge ₱0';}
+    return;
+  }
+  oi.innerHTML=order.map(i=>`
+    <div class="oitem">
+      <div class="oii">
+        <div class="oin">${i.icon} ${i.name}</div>
+        <div class="oisk">SKU ${i.sku}</div>
+        <span class="oty ty-${i.txnType}">${tl[i.txnType]}</span>
+        ${i.note?`<div class="onote">${i.note}</div>`:''}
+      </div>
+      <div class="oqt">×${i.qty}</div>
+      <div class="oamt">₱${(i.price*i.qty).toLocaleString()}</div>
+      <button class="rmb" onclick="rmItem(${i.lid})">✕</button>
+    </div>`).join('');
+  const total=order.reduce((s,i)=>s+(i.price*i.qty),0);
+  if(document.getElementById('omSv'))document.getElementById('omSv').textContent='₱'+total.toLocaleString();
+  if(document.getElementById('omTv'))document.getElementById('omTv').textContent='₱'+total.toLocaleString();
+  if(tots)tots.style.display='block';
+  if(cbtn){cbtn.disabled=false;cbtn.textContent=`Charge ₱${total.toLocaleString()} — ${selPay}`;}
+}
+function openOrderModal(){
+  // Also sync the product action panel into modal
+  const tp=document.getElementById('tp');
+  const omTp=document.getElementById('omTp');
+  if(tp&&omTp&&window.innerWidth<=720){
+    omTp.innerHTML=tp.innerHTML;
+    omTp.style.display=tp.style.display==='none'?'none':'block';
+    omTp.querySelectorAll('button').forEach(b=>{
+      // rewire onclick strings by cloning attribute
+    });
+  }
+  const modal=document.getElementById('orderModal');
+  if(modal)modal.classList.add('open');
+  _syncModalOrder();
+  // sync payment buttons
+  ['Cash','GCash','PayMaya'].forEach(x=>{
+    const btn=document.getElementById('om'+x);
+    if(btn)btn.classList.toggle('on',x===selPay);
+  });
+}
+function closeOrderModal(){
+  const modal=document.getElementById('orderModal');
+  if(modal)modal.classList.remove('open');
+}
+// After addToOrder on mobile, open the modal to confirm then close so user can browse
+function _afterAdd(){
+  if(window.innerWidth<=720){
+    _syncOcBadge();
+    // briefly flash FAB, don't auto-open modal
+  }
+}
+let _ocOpen=false;
+let _ocToggleLock=false;
+function toggleOrder(){
+  if(_ocToggleLock)return;
+  _ocToggleLock=true;
+  setTimeout(()=>{_ocToggleLock=false;},400);
+  if(_ocOpen){_ocCollapse();}else{_ocExpand();}
 }
 function _ocExpand(){
   _ocOpen=true;
@@ -1483,7 +1623,10 @@ document.addEventListener('DOMContentLoaded',function(){
   }
 });function spay(m){
   selPay=m;
-  ['Cash','GCash','PayMaya'].forEach(x=>document.getElementById('p'+x).classList.toggle('on',x===m));
+  ['Cash','GCash','PayMaya'].forEach(x=>{
+    const d=document.getElementById('p'+x);if(d)d.classList.toggle('on',x===m);
+    const om=document.getElementById('om'+x);if(om)om.classList.toggle('on',x===m);
+  });
   ro();_syncOcBadge();
 }
 function charge(){

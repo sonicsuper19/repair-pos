@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1629,6 +1629,15 @@ function _afterAdd(){
     _syncOcBadge();
     // briefly flash FAB, don't auto-open modal
   }
+}
+function _syncOcBadge(){
+  try{
+    const c=document.getElementById('fabCount');
+    const n=order.reduce((s,i)=>s+i.qty,0);
+    if(c){c.textContent=n;c.style.display=n?'inline-flex':'none';}
+    const l=document.getElementById('fabLbl');
+    if(l)l.textContent=n?('Order ('+n+')'):'Order';
+  }catch(e){}
 }
 let _ocOpen=false;
 let _ocToggleLock=false;

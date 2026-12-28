@@ -1369,18 +1369,9 @@ function selP(sku){
   document.getElementById('tp').style.display='block';
   rpg();
   // On mobile: open modal and show product panel there
+  selQty=1;
   if(window.innerWidth<=720){
     openOrderModal();
-    // Clone tp content into omTp
-    const tp=document.getElementById('tp');
-    const omTp=document.getElementById('omTp');
-    if(omTp&&tp){
-      omTp.innerHTML=tp.innerHTML;
-      omTp.style.display='block';
-      omTp.style.borderBottom='1px solid var(--bo)';
-      omTp.style.paddingBottom='10px';
-      omTp.style.marginBottom='10px';
-    }
   } else {
     _ocExpand();
     const tp=document.getElementById('tp');
@@ -1533,24 +1524,102 @@ function _syncModalOrder(){
   if(cbtn){cbtn.disabled=false;cbtn.textContent=`Charge ₱${total.toLocaleString()} — ${selPay}`;}
 }
 function openOrderModal(){
-  // Also sync the product action panel into modal
-  const tp=document.getElementById('tp');
-  const omTp=document.getElementById('omTp');
-  if(tp&&omTp&&window.innerWidth<=720){
-    omTp.innerHTML=tp.innerHTML;
-    omTp.style.display=tp.style.display==='none'?'none':'block';
-    omTp.querySelectorAll('button').forEach(b=>{
-      // rewire onclick strings by cloning attribute
-    });
-  }
+  _renderMobileTp();
   const modal=document.getElementById('orderModal');
   if(modal)modal.classList.add('open');
   _syncModalOrder();
-  // sync payment buttons
   ['Cash','GCash','PayMaya'].forEach(x=>{
     const btn=document.getElementById('om'+x);
     if(btn)btn.classList.toggle('on',x===selPay);
   });
+}
+
+function _renderMobileTp(){
+  const omTp=document.getElementById('omTp');
+  if(!omTp) return;
+  if(!selSku){omTp.style.display='none';omTp.innerHTML='';return;}
+  const p=products.find(x=>x.sku===selSku);
+  if(!p){omTp.style.display='none';return;}
+  const maxQ=p.stock<99?p.stock:999;
+  const txns=['sale','delivery','damage','refund'];
+  const txnLabels={sale:'<span style="font-size:.9rem">🟢</span> Sale',delivery:'<span style="font-size:.9rem">🚚</span> Delivery',damage:'<span style="font-size:.9rem">⚠️</span> Damage',refund:'<span style="font-size:.9rem">↩️</span> Refund'};
+  const txnCls={sale:'sale',delivery:'delivery',damage:'damage',refund:'refund'};
+  omTp.style.display='block';
+  omTp.innerHTML=`
+    <div style="font-size:.72rem;font-weight:800;color:var(--p);margin-bottom:6px;text-transform:uppercase">SKU ${p.sku} · ${p.name}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px">
+      ${txns.map(t=>`<button id="mtt_${t}" class="tt ${txnCls[t]}${selTxn===t?' on':''}" onclick="mst('${t}')" style="padding:6px 2px;font-size:.72rem">${txnLabels[t]}</button>`).join('')}
+    </div>
+    <div style="display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;align-items:end;margin-bottom:7px">
+      <div class="fg" style="margin:0;grid-column:1/3"><label>Qty</label>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button onclick="madjQty(-1)" style="width:30px;height:30px;border:1.5px solid var(--bo);border-radius:7px;background:var(--bg);font-size:1rem;font-weight:800;cursor:pointer">-</button>
+          <input class="fi" type="number" id="mtqty" value="${selQty||1}" min="1" max="${maxQ}" style="padding:5px 7px;text-align:center;width:60px"/>
+          <button onclick="madjQty(1)" style="width:30px;height:30px;border:1.5px solid var(--bo);border-radius:7px;background:var(--bg);font-size:1rem;font-weight:800;cursor:pointer">+</button>
+        </div>
+      </div>
+      <div class="fg" style="margin:0;grid-column:3/5"><label>Price ₱</label>
+        <input class="fi" type="number" id="mtprc" value="${p.price}" style="padding:5px 7px;background:#f1f5f9;color:#64748b;cursor:not-allowed" readonly/>
+      </div>
+    </div>
+    <div class="fg" style="margin:0 0 7px"><label>Note</label>
+      <input class="fi" type="text" id="mtnote" placeholder="Device..." style="padding:5px 7px"/>
+    </div>
+    <button onclick="mAddToOrder()" style="width:100%;padding:9px;background:var(--p);color:#fff;border:none;border-radius:8px;font-weight:800;font-size:.85rem;cursor:pointer">➕ Add to Order</button>
+  `;
+}
+
+let selQty=1;
+
+function mst(t){
+  selTxn=t;
+  // highlight on desktop too
+  document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
+  const db=document.querySelector('.tt.'+t);if(db)db.classList.add('on');
+  // highlight on mobile
+  ['sale','delivery','damage','refund'].forEach(x=>{
+    const mb=document.getElementById('mtt_'+x);
+    if(mb) mb.classList.toggle('on', x===t);
+  });
+}
+
+function madjQty(d){
+  const inp=document.getElementById('mtqty');
+  if(!inp) return;
+  const p=selSku?products.find(x=>x.sku===selSku):null;
+  const maxQ=p&&p.stock<99?p.stock:999;
+  let v=(parseInt(inp.value)||1)+d;
+  if(v<1)v=1;
+  if(v>maxQ)v=maxQ;
+  inp.value=v;
+  selQty=v;
+}
+
+function mAddToOrder(){
+  if(!selSku)return alert('Select a product first.');
+  if(!selTxn)return alert('Choose a transaction type.');
+  const p=products.find(x=>x.sku===selSku);
+  const inp=document.getElementById('mtqty');
+  const qty=parseInt(inp?inp.value:'1')||1;
+  const prc=p.price;
+  const noteEl=document.getElementById('mtnote');
+  const note=noteEl?noteEl.value.trim():'';
+  if(selTxn==='sale'||selTxn==='damage'){
+    if(p.stock<99&&p.stock<=0)return alert('Out of stock! Cannot add '+p.name);
+    if(p.stock<99&&qty>p.stock)return alert('Only '+p.stock+' left for '+p.name);
+  }
+  order.push({lid:nxLid++,sku:p.sku,name:p.name,icon:p.icon||'🔧',txnType:selTxn,qty,price:prc,note});
+  if(p.stock<99){
+    if(selTxn==='sale'||selTxn==='damage')p.stock=Math.max(0,p.stock-qty);
+    if(selTxn==='delivery'||selTxn==='refund')p.stock+=qty;
+  }
+  selSku=null;selTxn=null;selQty=1;
+  document.getElementById('tp').style.display='none';
+  const omTp=document.getElementById('omTp');if(omTp){omTp.style.display='none';omTp.innerHTML='';}
+  document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
+  rpg();ro();_syncOcBadge();
+  _syncModalOrder();
+  flashAdded();
 }
 function closeOrderModal(){
   const modal=document.getElementById('orderModal');

@@ -2036,8 +2036,24 @@ function renderTracking(){
     <div class="ot-layout">
       <div class="card">
         <h3>➕ Add ${cur.label} Entry</h3>
-        <div class="fg"><label>SKU/UPC (optional)</label><input id="tkSku" type="number" placeholder="e.g. 10033" oninput="tkAF()"/></div>
-        <div class="fg"><label>Product / Description</label><input id="tkNm" placeholder="e.g. OPPO A57 LCD or delivery note"/></div>
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <button id="tkModeSkuBtn" onclick="tkSetMode('sku')" style="flex:1;padding:7px;border-radius:8px;border:2px solid var(--p);background:var(--p);color:#fff;font-weight:700;font-size:.78rem;cursor:pointer">🔢 By SKU</button>
+          <button id="tkModeNmBtn"  onclick="tkSetMode('name')" style="flex:1;padding:7px;border-radius:8px;border:2px solid var(--bo);background:var(--bg);color:var(--t);font-weight:700;font-size:.78rem;cursor:pointer">🔤 By Name</button>
+        </div>
+        <div id="tkSkuWrap" class="fg">
+          <label>SKU/UPC</label>
+          <input id="tkSku" type="number" placeholder="e.g. 10033" oninput="tkSkuFill()"/>
+          <button class="xbtn" style="margin:5px 0 0" onclick="scanInto('tkSku')">📷 Scan barcode into SKU</button>
+        </div>
+        <div id="tkNmWrap" class="fg" style="position:relative;display:none">
+          <label>Product Name</label>
+          <input id="tkNmSearch" placeholder="Type to search..." autocomplete="off" oninput="tkNmSrch()" onfocus="tkNmSrch()" onblur="setTimeout(()=>{const d=document.getElementById('tkNmDrop');if(d)d.style.display='none'},200)"/>
+          <div id="tkNmDrop" style="display:none;position:absolute;left:0;right:0;top:100%;background:var(--card);border:1.5px solid var(--p);border-radius:0 0 8px 8px;z-index:50;max-height:180px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.12)"></div>
+        </div>
+        <div class="fg"><label>Selected Product</label>
+          <div id="tkSelProd" style="padding:7px 10px;border-radius:8px;background:var(--bg);border:1.5px solid var(--bo);font-size:.8rem;color:var(--mu);min-height:34px">— none selected —</div>
+        </div>
+        <div class="fg"><label>Notes / Reason</label><input id="tkNote" placeholder="e.g. screen defect, ETA Dec 25..."/></div>
         <div class="fg"><label>Status</label>
           <select id="tkStat">${cur.statuses.map(s=>`<option>${s}</option>`).join('')}</select>
         </div>
@@ -2050,7 +2066,6 @@ function renderTracking(){
           </div>
         </div>
         <div class="fg"><label>Batch ID</label><input id="tkBatch" placeholder="B083"/></div>
-        <div class="fg"><label>Notes / Reason</label><input id="tkNote" placeholder="e.g. screen defect, ETA Dec 25..."/></div>
         <button class="sbtn" onclick="saveTk()">💾 Save Entry</button>
       </div>
       <div class="card" style="overflow-x:auto">
@@ -2065,17 +2080,73 @@ function renderTracking(){
       </div>
     </div>`;
   rtk();
+  tkSetMode('sku');
 }
 function switchTkTab(key){tkTab=key;renderTracking()}
-function tkAF(){
+let _tkMode='sku';
+let _tkSelSku=null;
+function tkSetMode(m){
+  _tkMode=m;_tkSelSku=null;
+  const skuW=document.getElementById('tkSkuWrap');
+  const nmW=document.getElementById('tkNmWrap');
+  const skuBtn=document.getElementById('tkModeSkuBtn');
+  const nmBtn=document.getElementById('tkModeNmBtn');
+  if(m==='sku'){
+    if(skuW)skuW.style.display='';
+    if(nmW)nmW.style.display='none';
+    if(skuBtn){skuBtn.style.background='var(--p)';skuBtn.style.color='#fff';skuBtn.style.borderColor='var(--p)';}
+    if(nmBtn){nmBtn.style.background='var(--bg)';nmBtn.style.color='var(--t)';nmBtn.style.borderColor='var(--bo)';}
+  } else {
+    if(skuW)skuW.style.display='none';
+    if(nmW)nmW.style.display='';
+    if(nmBtn){nmBtn.style.background='var(--p)';nmBtn.style.color='#fff';nmBtn.style.borderColor='var(--p)';}
+    if(skuBtn){skuBtn.style.background='var(--bg)';skuBtn.style.color='var(--t)';skuBtn.style.borderColor='var(--bo)';}
+    setTimeout(()=>{const i=document.getElementById('tkNmSearch');if(i)i.focus();},80);
+  }
+  tkUpdateSelDisplay(null);
+}
+function tkUpdateSelDisplay(p){
+  const el=document.getElementById('tkSelProd');if(!el)return;
+  if(!p){el.textContent='— none selected —';el.style.color='var(--mu)';return;}
+  el.innerHTML=`<b>${p.icon||'📦'} ${p.name}</b> <span style="color:var(--mu);font-size:.72rem">SKU ${p.sku} · Stock ${p.stock>=99?'Service':p.stock}</span>`;
+  el.style.color='var(--t)';
+}
+function tkSkuFill(){
   const sku=parseInt(document.getElementById('tkSku').value);
   const p=products.find(x=>x.sku===sku);
-  if(p)document.getElementById('tkNm').value=p.name;
+  _tkSelSku=p?p.sku:null;
+  tkUpdateSelDisplay(p||null);
+}
+function tkNmSrch(){
+  const q=(document.getElementById('tkNmSearch').value||'').toLowerCase().trim();
+  const d=document.getElementById('tkNmDrop');if(!d)return;
+  if(!q){d.style.display='none';return;}
+  const hits=products.filter(p=>p.name.toLowerCase().includes(q)||String(p.sku).includes(q)).slice(0,8);
+  if(!hits.length){d.style.display='none';return;}
+  d.innerHTML=hits.map(p=>`<div style="padding:9px 12px;cursor:pointer;font-size:.8rem;border-bottom:1px solid var(--bo)" onmousedown="tkPickProd(${p.sku})">${p.icon||'📦'} <b>${p.name}</b> <span style="color:var(--mu);font-size:.72rem">SKU ${p.sku}</span></div>`).join('');
+  d.style.display='block';
+}
+function tkPickProd(sku){
+  const p=products.find(x=>x.sku===sku);if(!p)return;
+  _tkSelSku=p.sku;
+  const nm=document.getElementById('tkNmSearch');if(nm)nm.value=p.name;
+  const d=document.getElementById('tkNmDrop');if(d)d.style.display='none';
+  tkUpdateSelDisplay(p);
 }
 function saveTk(){
-  const nm=document.getElementById('tkNm').value.trim();
-  if(!nm)return alert('Enter a product or description.');
-  const sku=parseInt(document.getElementById('tkSku').value)||null;
+  let nm='';let sku=null;
+  if(_tkMode==='sku'){
+    const skuV=parseInt(document.getElementById('tkSku').value);
+    const p=products.find(x=>x.sku===skuV);
+    if(p){nm=p.name;sku=p.sku;}
+    else if(skuV){return alert('SKU not found. Check Stocks tab.');}
+    else{return alert('Enter a SKU.');}
+  } else {
+    if(!_tkSelSku)return alert('Pick a product from the dropdown first.');
+    const p=products.find(x=>x.sku===_tkSelSku);
+    if(!p)return alert('Product not found.');
+    nm=p.name;sku=p.sku;
+  }
   const stat=document.getElementById('tkStat').value;
   const sup=document.getElementById('tkSup').value;
   const brn=document.getElementById('tkBrn').value;
@@ -2085,11 +2156,9 @@ function saveTk(){
   tracking.unshift({tid,sku,name:nm,tkType:tkTab,status:stat,supplier:sup,branch:brn,batch,note,date:new Date().toLocaleString('en-PH'),user:session.name});
   st2();
   ['tkSku','tkBatch','tkNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-  document.getElementById('tkNm').value='';
+  const ns=document.getElementById('tkNmSearch');if(ns)ns.value='';
+  _tkSelSku=null;tkUpdateSelDisplay(null);
   rtk();
-}
-function updTkStatus(tid,newStat){
-  const t=tracking.find(x=>x.tid===tid);if(t){t.status=newStat;st2();}
 }
 function rtk(){
   const q=(document.getElementById('tksrch')?.value||'').toLowerCase();

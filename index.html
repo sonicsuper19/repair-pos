@@ -1462,7 +1462,7 @@ function ro(){
       </div>
       <div class="oqt">×${i.qty}</div>
       <div class="oamt">₱${(i.price*i.qty).toLocaleString()}</div>
-      <button class="rmb" onclick="rmItem(${i.lid})">✕</button>
+      <button class="rmb" onclick="event.stopPropagation();rmItem(${i.lid})" style="min-width:32px;min-height:32px;font-size:1rem;padding:4px 8px">✕</button>
     </div>`).join('');
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);
   document.getElementById('sv').textContent='₱'+total.toLocaleString();
@@ -1515,7 +1515,7 @@ function _syncModalOrder(){
       </div>
       <div class="oqt">×${i.qty}</div>
       <div class="oamt">₱${(i.price*i.qty).toLocaleString()}</div>
-      <button class="rmb" onclick="rmItem(${i.lid})">✕</button>
+      <button class="rmb" onclick="event.stopPropagation();rmItem(${i.lid})" style="min-width:32px;min-height:32px;font-size:1rem;padding:4px 8px">✕</button>
     </div>`).join('');
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);
   if(document.getElementById('omSv'))document.getElementById('omSv').textContent='₱'+total.toLocaleString();

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -243,7 +243,7 @@ tr:last-child td{border-bottom:none}
 <body>
 
 <!-- LOGIN -->
-<div class="ls" id="loginScreen">
+<div class="ls" id="loginScreen" style="display:none">
   <div class="lb">
     <div class="ll"><div class="li"><img src="icon-192.png" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:block;margin:0 auto"/></div><h1>Queencess POS</h1><p>Cellphone Repair &amp; Accessories</p></div>
     <div class="ust">Who are you?</div>
@@ -266,7 +266,7 @@ tr:last-child td{border-bottom:none}
 </div>
 
 <!-- APP -->
-<div class="sh" id="appShell">
+<div class="sh on" id="appShell">
   <header>
     <div class="hb"><img src="icon-192.png" style="width:26px;height:26px;border-radius:50%;object-fit:cover"/> Queencess POS</div>
     <nav class="nt">
@@ -306,7 +306,7 @@ tr:last-child td{border-bottom:none}
         <div class="pgrid" id="pgrid"></div>
       </div>
       <div class="oc" id="orderCol">
-        <div class="oh" id="ohBar"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button id="clrBtn" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto">Clear</button></div>
+        <div class="oh" id="ohBar" onclick="toggleOrder()" style="cursor:pointer"><span id="ohLbl">🛒 Order</span><span id="ohArr" style="font-size:.75rem;opacity:.6">▲</span><button id="clrBtn" style="font-size:.68rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700;margin-left:auto" onclick="event.stopPropagation();clrOrder()">Clear</button></div>
         <!-- product action panel lives HERE so it's always visible in the drawer -->
         <div class="tp" id="tp" style="display:none;border-bottom:1px solid var(--bo);padding:8px 13px">
           <div class="tptl" id="tptl" style="font-size:.72rem;margin-bottom:6px">—</div>
@@ -352,7 +352,7 @@ tr:last-child td{border-bottom:none}
     <div id="omHead">
       <button onclick="closeOrderModal()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--d)">✕</button>
       <h2>🛒 Order</h2>
-      <button onclick="clrOrder()" style="background:none;border:none;font-size:.8rem;font-weight:700;color:var(--danger,#dc2626);cursor:pointer">Clear</button>
+      <button onclick="clrOrder()" style="background:none;border:none;font-size:.8rem;font-weight:700;color:var(--danger,#dc2626);cursor:pointer" onclick="event.stopPropagation();clrOrder()">Clear</button>
     </div>
     <div id="omBody">
       <!-- tp panel cloned here on mobile -->
@@ -1425,7 +1425,6 @@ function addToOrder(){
   rpg();ro();_syncOcBadge();
   _ocCollapse();
   flashAdded();
-  flashAdded();
 }
 function flashAdded(){
   const f=document.getElementById('addFlash');
@@ -1499,28 +1498,7 @@ function clrOrder(){
   closeOrderModal();
   _syncOcBadge();
 }
-let _ocOpen=false;
-let _ocToggleLock=false;
-function toggleOrder(){
-  if(_ocToggleLock)return;
-  _ocToggleLock=true;
-  setTimeout(()=>{_ocToggleLock=false;},400);
-  if(_ocOpen){_ocCollapse();}else{_ocExpand();}
-}
-function _syncOcBadge(){
-  const total=order.reduce((s,o)=>s+o.qty,0);
-  const amt=order.reduce((s,o)=>s+o.price*o.qty,0);
-  // Sync desktop badge
-  const lbl=document.getElementById('ohLbl');
-  if(lbl)lbl.textContent=total>0?`🛒 Order (${total}) · ₱${amt.toLocaleString()}`:'🛒 Order';
-  // Sync FAB
-  const fabLbl=document.getElementById('fabLbl');
-  const fabCount=document.getElementById('fabCount');
-  if(fabLbl)fabLbl.textContent=total>0?`₱${amt.toLocaleString()}`:'Order';
-  if(fabCount){fabCount.textContent=total;fabCount.style.display=total>0?'inline':'none';}
-  // Sync modal order list
-  _syncModalOrder();
-}
+
 function _syncModalOrder(){
   const isMobile=window.innerWidth<=720;
   if(!isMobile)return;
@@ -1604,8 +1582,8 @@ function _ocCollapse(){
   if(oc){oc.classList.remove('expanded');}
   if(arr)arr.textContent='▲';
 }
-// Wire up the order bar once DOM is ready -- pointer events only (no double-fire)
-});function spay(m){
+// Wire up the order bar once DOM is ready
+function spay(m){
   selPay=m;
   ['Cash','GCash','PayMaya'].forEach(x=>{
     const d=document.getElementById('p'+x);if(d)d.classList.toggle('on',x===m);
@@ -2477,6 +2455,18 @@ function updateNetPill() {
     pill.style.background = 'rgba(239,68,68,.35)';
   }
 }
+
+// AUTO LOGIN - no login screen
+(function(){
+  var u = users.find(function(x){ return x.name === 'QUEENIE'; }) || users[0];
+  session = Object.assign({}, u);
+  document.getElementById('hu').textContent = u.name + ' (' + u.role + ')';
+  applyRole();
+  rct(); rpg();
+  attend.push({uid:u.id, name:u.name, type:'TIME IN', dt:new Date().toLocaleString('en-PH')});
+  sa();
+})();
+
 window.addEventListener('online',  updateNetPill);
 window.addEventListener('offline', updateNetPill);
 updateNetPill();

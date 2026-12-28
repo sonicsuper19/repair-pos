@@ -117,6 +117,8 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .tadd{width:100%;padding:10px;background:var(--p);color:#fff;border:none;border-radius:8px;font-weight:800;font-size:.85rem;cursor:pointer;transition:background .15s}
 .tadd:hover{background:var(--pd)}
 
+.stocks-layout{grid-template-columns:380px 1fr}
+@media(max-width:720px){.stocks-layout{grid-template-columns:1fr}}
 /* ORDER COL */
 .oc{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;max-height:calc(100vh - 82px);position:sticky;top:65px}
 .oh{padding:11px 13px;border-bottom:1px solid var(--bo);font-weight:700;font-size:.85rem;display:flex;justify-content:space-between;align-items:center}
@@ -1761,7 +1763,7 @@ let editSku=null;
 function renderStocks(){
   if(session?.role!=='MANAGER'){document.getElementById('stocksCnt').innerHTML='<div class="lkd"><div class="lki">🔒</div><p>Manager only.</p></div>';return}
   document.getElementById('stocksCnt').innerHTML=`
-  <div style="display:grid;grid-template-columns:380px 1fr;gap:13px">
+  <div style="display:grid;gap:13px" class="stocks-layout">
     <div class="card">
       <h3 id="sfTtl">➕ Add Product</h3>
       <div class="fgr"><div class="fg"><label>SKU/UPC</label><input id="pSku" type="number" placeholder="10055"/></div>

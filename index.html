@@ -1338,9 +1338,10 @@ function rpg(){
     const svc=p.stock>=99;
     const outOfStock=!svc&&p.stock<=0;
     const stxt=svc?'Service':p.stock===0?'<span class="slow">Out of stock</span>':`Stock: <span class="${il?'slow':''}">${p.stock}</span>`;
-    return `<div class="pb ${selSku===p.sku?'sel':''} ${outOfStock?'oos':''}"
+    return `<div class="pb ${selSku===p.sku?'sel':''} ${outOfStock?'oos':''}" id="pb_${p.sku}" oncontextmenu="event.preventDefault();toggleDelMode(${p.sku})" ontouchstart="startLongPress(${p.sku},event)" ontouchend="cancelLongPress()" ontouchmove="cancelLongPress()"
       onclick="${outOfStock?'alertOos(\''+p.name+'\')':'selP('+p.sku+')'}"
       style="${outOfStock?'opacity:.45;cursor:not-allowed;':''}">
+      <div class="del-overlay" onclick="event.stopPropagation();confirmDelProd(${p.sku})">🗑️ Delete</div>
       ${io>0?`<div class="sbdg">${io}</div>`:''}
       ${outOfStock?'<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(239,68,68,.08);"><span style="font-size:.7rem;font-weight:800;color:var(--d);background:#fff;padding:3px 7px;border-radius:6px;border:1.5px solid var(--d)">OUT</span></div>':''}
       <div class="psku">SKU ${p.sku}</div>

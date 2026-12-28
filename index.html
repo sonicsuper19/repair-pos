@@ -128,7 +128,7 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .cr input:focus{border-color:var(--p)}
 .oi{flex:1;overflow-y:auto;padding:6px 12px}
 .oe{color:var(--mu);font-size:.78rem;text-align:center;padding:26px 0}
-.oitem{display:flex;align-items:flex-start;gap:5px;padding:6px 0;border-bottom:1px solid var(--bo)}
+.oitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bo)}
 .oii{flex:1}.oin{font-size:.76rem;font-weight:700}.oisk{font-size:.62rem;color:var(--mu)}
 .oty{font-size:.62rem;padding:1px 5px;border-radius:7px;font-weight:700;display:inline-block;margin-top:1px}
 .ty-sale{background:#d1fae5;color:#065f46}.ty-delivery{background:#dbeafe;color:#1e40af}
@@ -136,8 +136,8 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .onote{font-size:.62rem;color:var(--mu);margin-top:1px}
 .oqt{font-size:.76rem;font-weight:800;color:var(--mu);white-space:nowrap}
 .oamt{font-size:.78rem;font-weight:800;min-width:52px;text-align:right}
-.rmb{background:none;border:none;color:var(--d);cursor:pointer;font-size:.8rem;padding:1px 3px;border-radius:4px}
-.rmb:hover{background:#fee2e2}
+.rmb{background:#fee2e2;border:none;color:var(--d);cursor:pointer;font-size:.9rem;font-weight:800;min-width:36px;min-height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rmb:hover,.rmb:active{background:#fca5a5}
 .tots{padding:7px 12px;border-top:1px solid var(--bo)}
 .tr{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:2px}
 .tr.gd{font-weight:800;font-size:.92rem;color:var(--p);margin-top:4px}
@@ -1466,7 +1466,7 @@ function ro(){
       </div>
       <div class="oqt">×${i.qty}</div>
       <div class="oamt">₱${(i.price*i.qty).toLocaleString()}</div>
-      <button class="rmb" onclick="event.stopPropagation();rmItem(${i.lid})" style="min-width:32px;min-height:32px;font-size:1rem;padding:4px 8px">✕</button>
+      <button class="rmb" onclick="event.stopPropagation();rmItem(${i.lid})">✕</button>
     </div>`).join('');
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);
   document.getElementById('sv').textContent='₱'+total.toLocaleString();
@@ -1519,7 +1519,7 @@ function _syncModalOrder(){
       </div>
       <div class="oqt">×${i.qty}</div>
       <div class="oamt">₱${(i.price*i.qty).toLocaleString()}</div>
-      <button class="rmb" onclick="event.stopPropagation();rmItem(${i.lid})" style="min-width:32px;min-height:32px;font-size:1rem;padding:4px 8px">✕</button>
+      <button class="rmb" onclick="event.stopPropagation();rmItem(${i.lid})">✕</button>
     </div>`).join('');
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);
   if(document.getElementById('omSv'))document.getElementById('omSv').textContent='₱'+total.toLocaleString();

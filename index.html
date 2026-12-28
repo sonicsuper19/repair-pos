@@ -1454,7 +1454,7 @@ function ro(){
     return;
   }
   c.innerHTML=order.map(i=>`
-    <div class="oitem" onclick="editOrderItem(${i.lid})" style="cursor:pointer">
+    <div class="oitem">
       <div class="oii">
         <div class="oin">${i.icon} ${i.name}</div>
         <div class="oisk">SKU ${i.sku}</div>
@@ -1507,7 +1507,7 @@ function _syncModalOrder(){
     return;
   }
   oi.innerHTML=order.map(i=>`
-    <div class="oitem" onclick="editOrderItem(${i.lid})" style="cursor:pointer">
+    <div class="oitem">
       <div class="oii">
         <div class="oin">${i.icon} ${i.name}</div>
         <div class="oisk">SKU ${i.sku}</div>

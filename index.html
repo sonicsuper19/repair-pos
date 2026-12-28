@@ -93,8 +93,6 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .pb .pst{font-size:.65rem;color:var(--mu)}
 .pb .ppr{font-size:.78rem;font-weight:800;color:var(--p);margin-top:2px}
 .slow{color:var(--d)!important;font-weight:800}
-.prod-del-btn{position:absolute;bottom:4px;right:4px;background:none;border:none;font-size:.85rem;cursor:pointer;opacity:.35;padding:2px 4px;border-radius:5px;line-height:1;-webkit-tap-highlight-color:transparent}
-.prod-del-btn:hover,.prod-del-btn:active{opacity:1;background:#fee2e2}
 
 .sbdg{position:absolute;top:4px;right:4px;background:var(--p);color:#fff;border-radius:50%;width:16px;height:16px;font-size:.58rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 
@@ -1348,7 +1346,6 @@ function rpg(){
       <div class="pnm">${p.name}</div>
       <div class="pst">${stxt}</div>
       <div class="ppr">₱${p.price.toLocaleString()}</div>
-      <button class="prod-del-btn" onclick="event.stopPropagation();confirmDelProd(${p.sku})" title="Delete product">🗑️</button>
     </div>`;
   }).join('')||'<div style="color:var(--mu);font-size:.8rem;padding:18px;grid-column:1/-1">No products found.</div>';
 }
@@ -2577,13 +2574,6 @@ function editOrderItem(lid){
 
 
 
-function confirmDelProd(sku){
-  const p=products.find(x=>x.sku===sku);
-  if(!p)return;
-  if(!confirm('Delete "'+p.name+'"?'))return;
-  products=products.filter(x=>x.sku!==sku);
-  sp2();if(typeof rpt==="function")rpt();rct();rpg();
-}
 // AUTO LOGIN - no login screen
 (function(){
   var u = users.find(function(x){ return x.name === 'QUEENIE'; }) || users[0];

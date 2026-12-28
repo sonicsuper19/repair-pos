@@ -1874,10 +1874,13 @@ function renderRestock(){
     <div class="card">
       <h3>🔄 Add Restock / Purchase</h3>
       <div class="fg"><label>SKU/UPC</label>
-        <input id="rSku" type="number" placeholder="e.g. 10050" oninput="rsAutoFill()"/>
-        <button class="xbtn" style="margin:5px 0 0" onclick="scanInto('rSku')">📷 Scan barcode into SKU</button>
+        <input id="rSku" type="number" placeholder="e.g. 10050" oninput="rsSkuFill()"/>
+        <button class="xbtn" style="margin:5px 0 0" onclick="scanInto('rSku')">?? Scan barcode into SKU</button>
       </div>
-      <div class="fg"><label>Product Name</label><input id="rNm" placeholder="Auto-fills from SKU" readonly style="background:var(--bg)"/></div>
+      <div class="fg" style="position:relative"><label>Product Name</label>
+        <input id="rNm" placeholder="Type name or leave blank" autocomplete="off" oninput="rsNmSearch()" onfocus="rsNmSearch()" onblur="setTimeout(()=>{const d=document.getElementById('rNmDrop');if(d)d.style.display='none'},200)"/>
+        <div id="rNmDrop" style="display:none;position:absolute;left:0;right:0;top:100%;background:var(--card);border:1.5px solid var(--p);border-radius:0 0 8px 8px;z-index:50;max-height:180px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.12)"></div>
+      </div>
       <div class="fgr">
         <div class="fg"><label>Qty</label><input id="rQty" type="number" placeholder="1" value="1"/></div>
         <div class="fg"><label>Purchase Price ₱</label><input id="rPrc" type="number" placeholder="440"/></div>
@@ -1912,9 +1915,12 @@ function rsAutoFill(){
   document.getElementById('rPrc').value=p?p.cost:'';
 }
 function saveRestock(){
-  const sku=parseInt(document.getElementById('rSku').value);
-  const p=products.find(x=>x.sku===sku);
-  if(!p)return alert('SKU not found in products. Add it in Stocks first.');
+  let sku=parseInt(document.getElementById('rSku').value);
+  const nm=(document.getElementById('rNm').value||'').trim();
+  let p=products.find(x=>x.sku===sku);
+  if(!p&&nm)p=products.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+  if(!p)return alert('Product not found. Check the SKU or name.');
+  sku=p.sku;
   const qty=parseInt(document.getElementById('rQty').value)||1;
   const prc=parseFloat(document.getElementById('rPrc').value)||0;
   const sup=document.getElementById('rSup').value;

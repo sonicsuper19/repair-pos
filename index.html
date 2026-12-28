@@ -2539,38 +2539,7 @@ function adjQty(d){
   inp.value = v;
 }
 
-function editOrderItem(lid){
-  const item = order.find(o=>o.lid===lid);
-  if(!item) return;
-  const p = products.find(x=>x.sku===item.sku);
-  if(!p) return;
-  // Restore stock first (undo the deduction)
-  if(p.stock<99){
-    if(item.txnType==='sale'||item.txnType==='damage') p.stock+=item.qty;
-    if(item.txnType==='delivery'||item.txnType==='refund') p.stock=Math.max(0,p.stock-item.qty);
-  }
-  // Remove from order
-  order = order.filter(o=>o.lid!==lid);
-  // Re-select the product to edit
-  selSku=p.sku; selTxn=item.txnType;
-  document.getElementById('tptl').textContent='SKU '+p.sku+' · '+p.name;
-  document.getElementById('tprc').value=p.price;
-  document.getElementById('tqty').value=item.qty;
-  const qtyInput=document.getElementById('tqty');
-  if(p.stock<99){qtyInput.max=p.stock;} else {qtyInput.removeAttribute('max');}
-  document.getElementById('tnote').value=item.note||'';
-  document.querySelectorAll('.tt').forEach(b=>b.classList.remove('on'));
-  const btn=document.querySelector('.tt.'+item.txnType);
-  if(btn) btn.classList.add('on');
-  document.getElementById('tp').style.display='block';
-  rpg(); ro(); _syncOcBadge();
-  if(window.innerWidth<=720){
-    openOrderModal();
-    const tp=document.getElementById('tp');
-    const omTp=document.getElementById('omTp');
-    if(omTp&&tp){omTp.innerHTML=tp.innerHTML;omTp.style.display='block';}
-  }
-}
+
 
 
 

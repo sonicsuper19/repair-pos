@@ -93,9 +93,9 @@ header{background:var(--p);color:#fff;padding:0 14px;display:flex;align-items:st
 .pb .pst{font-size:.65rem;color:var(--mu)}
 .pb .ppr{font-size:.78rem;font-weight:800;color:var(--p);margin-top:2px}
 .slow{color:var(--d)!important;font-weight:800}
-.pb.del-mode{border-color:var(--d)!important;background:#fee2e2!important;}
-.pb .del-overlay{display:none;position:absolute;inset:0;background:rgba(239,68,68,.92);border-radius:10px;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#fff;font-weight:800;font-size:.8rem;cursor:pointer;z-index:10}
-.pb.del-mode .del-overlay{display:flex}
+.prod-del-btn{position:absolute;bottom:4px;right:4px;background:none;border:none;font-size:.85rem;cursor:pointer;opacity:.35;padding:2px 4px;border-radius:5px;line-height:1;-webkit-tap-highlight-color:transparent}
+.prod-del-btn:hover,.prod-del-btn:active{opacity:1;background:#fee2e2}
+
 .sbdg{position:absolute;top:4px;right:4px;background:var(--p);color:#fff;border-radius:50%;width:16px;height:16px;font-size:.58rem;font-weight:800;display:flex;align-items:center;justify-content:center}
 
 /* TXN PANEL */
@@ -1338,10 +1338,9 @@ function rpg(){
     const svc=p.stock>=99;
     const outOfStock=!svc&&p.stock<=0;
     const stxt=svc?'Service':p.stock===0?'<span class="slow">Out of stock</span>':`Stock: <span class="${il?'slow':''}">${p.stock}</span>`;
-    return `<div class="pb ${selSku===p.sku?'sel':''} ${outOfStock?'oos':''}" id="pb_${p.sku}" oncontextmenu="event.preventDefault();toggleDelMode(${p.sku})" ontouchstart="startLongPress(${p.sku},event)" ontouchend="cancelLongPress()" ontouchmove="cancelLongPress()"
+    return `<div class="pb ${selSku===p.sku?'sel':''} ${outOfStock?'oos':''}" id="pb_${p.sku}"
       onclick="${outOfStock?'alertOos(\''+p.name+'\')':'selP('+p.sku+')'}"
       style="${outOfStock?'opacity:.45;cursor:not-allowed;':''}">
-      <div class="del-overlay" onclick="event.stopPropagation();confirmDelProd(${p.sku})">🗑️ Delete</div>
       ${io>0?`<div class="sbdg">${io}</div>`:''}
       ${outOfStock?'<div style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(239,68,68,.08);"><span style="font-size:.7rem;font-weight:800;color:var(--d);background:#fff;padding:3px 7px;border-radius:6px;border:1.5px solid var(--d)">OUT</span></div>':''}
       <div class="psku">SKU ${p.sku}</div>
@@ -1349,6 +1348,7 @@ function rpg(){
       <div class="pnm">${p.name}</div>
       <div class="pst">${stxt}</div>
       <div class="ppr">₱${p.price.toLocaleString()}</div>
+      <button class="prod-del-btn" onclick="event.stopPropagation();confirmDelProd(${p.sku})" title="Delete product">🗑️</button>
     </div>`;
   }).join('')||'<div style="color:var(--mu);font-size:.8rem;padding:18px;grid-column:1/-1">No products found.</div>';
 }
@@ -2576,50 +2576,14 @@ function editOrderItem(lid){
 }
 
 
-let _lpTimer = null;
-let _delModeSkus = new Set();
 
-function startLongPress(sku, e){
-  cancelLongPress();
-  _lpTimer = setTimeout(function(){
-    toggleDelMode(sku);
-    // vibrate if supported
-    if(navigator.vibrate) navigator.vibrate(60);
-  }, 500);
-}
-function cancelLongPress(){
-  if(_lpTimer){ clearTimeout(_lpTimer); _lpTimer=null; }
-}
-function toggleDelMode(sku){
-  const el = document.getElementById('pb_'+sku);
-  if(!el) return;
-  if(_delModeSkus.has(sku)){
-    _delModeSkus.delete(sku);
-    el.classList.remove('del-mode');
-  } else {
-    _delModeSkus.add(sku);
-    el.classList.add('del-mode');
-  }
-}
 function confirmDelProd(sku){
-  const p = products.find(x=>x.sku===sku);
-  if(!p) return;
-  if(!confirm('Delete "'+p.name+'"?')) return;
-  products = products.filter(x=>x.sku!==sku);
-  _delModeSkus.delete(sku);
-  sp2(); rpt && rpt(); rct(); rpg();
+  const p=products.find(x=>x.sku===sku);
+  if(!p)return;
+  if(!confirm('Delete "'+p.name+'"?'))return;
+  products=products.filter(x=>x.sku!==sku);
+  sp2();if(typeof rpt==="function")rpt();rct();rpg();
 }
-// Tap anywhere else = cancel del mode
-document.addEventListener('click', function(e){
-  if(!e.target.closest('.pb')){
-    _delModeSkus.forEach(sku=>{
-      const el=document.getElementById('pb_'+sku);
-      if(el) el.classList.remove('del-mode');
-    });
-    _delModeSkus.clear();
-  }
-});
-
 // AUTO LOGIN - no login screen
 (function(){
   var u = users.find(function(x){ return x.name === 'QUEENIE'; }) || users[0];

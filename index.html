@@ -473,6 +473,7 @@ tr:last-child td{border-bottom:none}
           window.fbSyncAttend=function(d){try{db.ref("pos/attendance").set(d);}catch(e){}}
           window.fbSyncUsers=function(d){try{db.ref("pos/users").set(d);}catch(e){}}
           window.fbListenLogs=function(cb){db.ref("pos/logs").on("value",function(s){if(s.exists())cb(s.val());});}
+          window.fbListenProducts=function(cb){db.ref("pos/products").on("value",function(s){if(s.exists())cb(s.val());});};
           window.fbReady=true;
           console.log("Firebase ready");
         }catch(e){console.warn("Firebase fail",e);}
@@ -1298,6 +1299,18 @@ function login(){
     document.getElementById('hu').textContent=u.name+' ('+u.role+')';
     applyRole();
     rct();rpg();
+    // Start Firebase live stock sync after login
+    if(window.fbListenProducts){
+      window.fbListenProducts(function(fbProds){
+        if(!Array.isArray(fbProds))return;
+        fbProds.forEach(function(fp){
+          var lp=products.find(function(x){return x.sku===fp.sku;});
+          if(lp){lp.stock=fp.stock;}
+        });
+        localStorage.setItem("pos_prods",JSON.stringify(products));
+        rpg();
+      });
+    }
     // attendance time-in
     attend.push({uid:u.id,name:u.name,type:'TIME IN',dt:new Date().toLocaleString('en-PH')});
     sa();

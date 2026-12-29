@@ -1147,6 +1147,8 @@ const FRP_PRICES=[
 // STATE
 // ═══════════════════════
 let users     = JSON.parse(localStorage.getItem('pos_users')   ||'null')||DU;
+// Always ensure QUEENIE (admin) exists
+if(!users.find(u=>u.name==='QUEENIE')){users.unshift({id:1,name:'QUEENIE',role:'MANAGER',pin:'112921'});sv();}
 let products  = JSON.parse(localStorage.getItem('pos_prods')   ||'null')||DP;
 let logs      = JSON.parse(localStorage.getItem('pos_logs')    ||'[]');
 let restocks  = JSON.parse(localStorage.getItem('pos_restock') ||'[]');

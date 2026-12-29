@@ -381,13 +381,7 @@ tr:last-child td{border-bottom:none}
 
   <!-- STOCKS -->
   <!-- PAYROLL -->
-  <div class="pg" id="pg-payroll">
-    <div class="card" style="max-width:600px;margin:40px auto;text-align:center;padding:40px 30px">
-      <div style="font-size:3rem;margin-bottom:12px">💵</div>
-      <h2 style="margin:0 0 8px">Payroll</h2>
-      <p style="color:var(--mu);font-size:.85rem">Coming soon. Payroll details will be added here.</p>
-    </div>
-  </div>
+  <div class="pg" id="pg-payroll"><div id="payrollCnt"></div></div>
   <div class="pg" id="pg-stocks"><div id="stocksCnt"></div></div>
 
   <!-- RESTOCK -->
@@ -1356,6 +1350,7 @@ function sp(id,btn){
   if(id==='logs')    renderLogs('all');
   if(id==='dash')    renderDash();
   if(id==='attend')  renderAttend();
+  if(id==='payroll') renderPayroll();
   if(id==='iphone')  renderIphone();
   if(id==='users')     renderUsers();
   if(id==='settings')  renderSettings();
@@ -2283,17 +2278,15 @@ function clrLogs(){if(!confirm('Clear all transaction history?'))return;logs=[];
 // ═══════════════════════
 function renderDash(){
   var dt=window._dTab||'ov';
-  function sw(t){window._dTab=t;renderDash();}
   var tabHtml='<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;">'
-    +'<button onclick="(function(){window._dTab='+String.fromCharCode(39)+'ov'+String.fromCharCode(39)+';renderDash();})()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='ov'?'var(--a)':'var(--bg)')+';color:'+(dt==='ov'?'#fff':'var(--tx)')+';">Overview</button>'
-    +'<button onclick="(function(){window._dTab='+String.fromCharCode(39)+'lv'+String.fromCharCode(39)+';renderDash();})()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='lv'?'var(--a)':'var(--bg)')+';color:'+(dt==='lv'?'#fff':'var(--tx)')+';">Live Monitor</button>'
-    +'<button onclick="(function(){window._dTab='+String.fromCharCode(39)+'at'+String.fromCharCode(39)+';renderDash();})()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='at'?'var(--a)':'var(--bg)')+';color:'+(dt==='at'?'#fff':'var(--tx)')+';">Attendance</button>'
+    +'<button onclick="window._dTab=\'ov\';renderDash()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='ov'?'var(--a)':'var(--bg)')+';color:'+(dt==='ov'?'#fff':'var(--tx)')+';">Overview</button>'
+    +'<button onclick="window._dTab=\'lv\';renderDash()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='lv'?'var(--a)':'var(--bg)')+';color:'+(dt==='lv'?'#fff':'var(--tx)')+';">Live Monitor</button>'
     +'</div>';
   var body='';
   if(dt==='ov'){
     var ts=logs.filter(function(l){return l.types&&l.types.includes('sale');}).reduce(function(s,l){return s+(l.total||0);},0);
     var tp=logs.filter(function(l){return l.types&&l.types.includes('sale');}).reduce(function(s,l){return s+(l.profit||0);},0);
-    var to=logs.length;
+    var to2=logs.length;
     var td=logs.filter(function(l){return l.types&&l.types.includes('delivery');}).length;
     var ls=products.filter(function(p){return p.stock>0&&p.stock<99&&p.stock<=p.low;});
     var os=products.filter(function(p){return p.stock===0;});
@@ -2305,7 +2298,7 @@ function renderDash(){
     body='<div class="dash-grid">'
       +'<div class="dkpi a"><div class="dk-l">Total Sales</div><div class="dk-v">P'+ts.toLocaleString()+'</div></div>'
       +'<div class="dkpi pu"><div class="dk-l">Total Profit</div><div class="dk-v">P'+tp.toLocaleString()+'</div></div>'
-      +'<div class="dkpi"><div class="dk-l">Orders</div><div class="dk-v">'+to+'</div></div>'
+      +'<div class="dkpi"><div class="dk-l">Orders</div><div class="dk-v">'+to2+'</div></div>'
       +'<div class="dkpi"><div class="dk-l">Deliveries</div><div class="dk-v">'+td+'</div></div>'
       +'<div class="dkpi d"><div class="dk-l">Low Stock</div><div class="dk-v">'+ls.length+'<div class="dk-s">products</div></div></div>'
       +'<div class="dkpi w"><div class="dk-l">Out of Stock</div><div class="dk-v">'+os.length+'<div class="dk-s">products</div></div></div>'
@@ -2318,21 +2311,41 @@ function renderDash(){
       +'</div>';
     if(window.fbListenLogs){setTimeout(function(){window.fbListenLogs(function(d){if(!Array.isArray(d))return;logs=d;localStorage.setItem('pos_logs',JSON.stringify(d));renderDash();});},600);}
   } else if(dt==='lv'){
-    body='<div class="card"><h3>Live Transactions</h3><div id="fbLiveLog" style="min-height:60px"><div style="color:var(--mu);font-size:.8rem">Connecting...</div></div></div>';
+    body='<div class="card"><h3>Live Monitor</h3>'
+      +'<div style="margin-bottom:10px"><input id="lvSearch" placeholder="Search customer, date, cashier, product..." style="width:100%;padding:8px 12px;border:1px solid var(--bo);border-radius:8px;font-size:.85rem;background:var(--bg);color:var(--tx)" oninput="lvFilter()"/></div>'
+      +'<div id="fbLiveLog" style="min-height:60px"><div style="color:var(--mu);font-size:.8rem">Connecting...</div></div></div>';
     setTimeout(function(){
-      if(window.fbListenLogs){window.fbListenLogs(function(d){if(!Array.isArray(d))return;logs=d;localStorage.setItem('pos_logs',JSON.stringify(d));var el=document.getElementById('fbLiveLog');if(!el)return;el.innerHTML=d.length?d.slice(0,30).map(function(l){return'<div style="padding:7px 0;border-bottom:1px solid var(--bo);font-size:.8rem"><b>'+(l.customer||'Walk-in')+'</b> &mdash; P'+(l.total||0).toLocaleString()+' <span class="bdg">'+(l.payment||'')+'</span> <span style="color:var(--mu);font-size:.7rem">'+(l.date||'')+' &middot; '+(l.user||'')+'</span></div>';}).join(''):'<p style="color:var(--mu);font-size:.8rem">No transactions yet.</p>';});
-      } else {var e=document.getElementById('fbLiveLog');if(e)e.innerHTML='<p style="color:var(--mu);font-size:.8rem">Firebase not connected.</p>';}
+      if(window.fbListenLogs){window.fbListenLogs(function(d){if(!Array.isArray(d))return;logs=d;localStorage.setItem('pos_logs',JSON.stringify(d));window._lvAll=d;lvFilter();});}
+      else{var e=document.getElementById('fbLiveLog');if(e)e.innerHTML='<p style="color:var(--mu);font-size:.8rem">Firebase not connected.</p>';}
     },600);
-  } else if(dt==='at'){
-    var arows=attend.slice().reverse().map(function(a){return'<tr><td><b>'+a.name+'</b></td><td><span class="bdg '+(a.type==='TIME IN'?'bok':'bzer')+'">'+(a.type==='TIME IN'?'IN':'OUT')+'</span></td><td style="font-size:.75rem">'+a.dt+'</td></tr>';}).join('');
-    body='<div class="card"><h3>Login / Logout Records</h3>'+(arows?'<div class="tbl-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Date & Time</th></tr></thead><tbody>'+arows+'</tbody></table></div>':'<p style="color:var(--mu);font-size:.8rem">No records yet.</p>')+'</div>';
   }
   document.getElementById('dashCnt').innerHTML=tabHtml+body;
 }
+function lvFilter(){
+  var q=(document.getElementById('lvSearch')||{}).value||'';
+  var src=window._lvAll||logs;
+  var res=q?src.filter(function(l){var s=(l.customer||'')+' '+(l.date||'')+' '+(l.user||'')+' '+(l.items||'');return s.toLowerCase().includes(q.toLowerCase());}):src;
+  var el=document.getElementById('fbLiveLog');if(!el)return;
+  el.innerHTML=res.length?res.slice(0,50).map(function(l){return'<div style="padding:7px 0;border-bottom:1px solid var(--bo);font-size:.8rem"><b>'+(l.customer||'Walk-in')+'</b> &mdash; P'+(l.total||0).toLocaleString()+' <span class="bdg">'+(l.payment||'')+'</span><br><span style="color:var(--mu);font-size:.7rem">'+(l.date||'')+' &middot; '+(l.user||'')+'</span>'+(l.items?'<div style="font-size:.7rem;color:var(--mu);margin-top:2px">'+l.items+'</div>':'')+'</div>';}).join(''):'<p style="color:var(--mu);font-size:.8rem">No results.</p>';
+}
+
 
 // ═══════════════════════
 // ATTENDANCE
 // ═══════════════════════
+function renderPayroll(){
+  var el=document.getElementById('payrollCnt');
+  if(!el)return;
+  var role=session?session.role:'';
+  if(role!=='MANAGER'&&role!=='PERSONNEL'){el.innerHTML='<div class="lkd"><div class="lki">🔒</div><p>No access.</p></div>';return;}
+  var src=role==='MANAGER'?attend:attend.filter(function(a){return a.name===session.name;});
+  var rows=src.slice().reverse().map(function(a){return'<tr><td><b>'+a.name+'</b></td><td><span class="bdg '+(a.type==='TIME IN'?'bok':'bzer')+'">'+(a.type==='TIME IN'?'IN':'OUT')+'</span></td><td style="font-size:.75rem">'+a.dt+'</td></tr>';}).join('');
+  el.innerHTML='<div class="card"><h3>💵 Payroll & Attendance</h3>'
+    +'<p style="color:var(--mu);font-size:.8rem;margin-bottom:12px">'+(role==='MANAGER'?'All staff records.':'Your own records.')+'</p>'
+    +(rows?'<div class="tbl-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Date & Time</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p style="color:var(--mu);font-size:.8rem">No records yet.</p>')
+    +'</div>';
+}
+
 function renderAttend(){
   if(session?.role!=='MANAGER'){document.getElementById('attendCnt').innerHTML='<div class="lkd"><div class="lki">🔒</div><p>Manager only.</p></div>';return}
   document.getElementById('attendCnt').innerHTML=`

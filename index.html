@@ -1454,11 +1454,7 @@ function addToOrder(){
 
   order.push({lid:nxLid++,sku:p.sku,name:p.name,icon:p.icon||'🔧',txnType:selTxn,qty,price:prc,note});
 
-  // LIVE stock deduction on add to order
-  if(p.stock<99){
-    if(selTxn==='sale'||selTxn==='damage') p.stock=Math.max(0,p.stock-qty);
-    if(selTxn==='delivery'||selTxn==='refund') p.stock+=qty;
-  }
+  // Stock deduction happens at charge()
 
   selSku=null;selTxn=null;
   document.getElementById('tp').style.display='none';
@@ -1481,14 +1477,6 @@ function qrEnter(){
 }
 function rmItem(lid){
   const item=order.find(o=>o.lid===lid);
-  if(item){
-    // Restore stock when removed from order
-    const p=products.find(x=>x.sku===item.sku);
-    if(p&&p.stock<99){
-      if(item.txnType==='sale'||item.txnType==='damage') p.stock+=item.qty;
-      if(item.txnType==='delivery'||item.txnType==='refund') p.stock=Math.max(0,p.stock-item.qty);
-    }
-  }
   order=order.filter(o=>o.lid!==lid);ro();_syncOcBadge();rpg();
 }
 function ro(){
@@ -1520,14 +1508,6 @@ function ro(){
   document.getElementById('cbtn').textContent=`Charge ₱${total.toLocaleString()} — ${selPay}`;
 }
 function clrOrder(){
-  // Restore all stock from current order
-  order.forEach(item=>{
-    const p=products.find(x=>x.sku===item.sku);
-    if(p&&p.stock<99){
-      if(item.txnType==='sale'||item.txnType==='damage') p.stock+=item.qty;
-      if(item.txnType==='delivery'||item.txnType==='refund') p.stock=Math.max(0,p.stock-item.qty);
-    }
-  });
   order=[];selSku=null;selTxn=null;
   document.getElementById('tp').style.display='none';
   document.getElementById('cname').value='';
@@ -1736,7 +1716,14 @@ function charge(){
   lines+=`<div class="rct"><span>TOTAL</span><span>₱${total.toLocaleString()}</span></div>`;
   document.getElementById('rcLines').innerHTML=lines;
   document.getElementById('rcPay').textContent='Payment: '+selPay;
-  // Stock already updated live when items were added — just save
+  // Deduct stock at checkout and sync to Firebase
+  order.forEach(i=>{
+    const p=products.find(x=>x.sku===i.sku);
+    if(p&&p.stock<99){
+      if(i.txnType==='sale'||i.txnType==='damage') p.stock=Math.max(0,p.stock-i.qty);
+      if(i.txnType==='delivery'||i.txnType==='refund') p.stock+=i.qty;
+    }
+  });
   sp2();
   logs.unshift({oid,lid:nxLid++,customer:cust,payment:selPay,user:session.name,date:ds,
     total,cost,profit,types:[...new Set(order.map(i=>i.txnType))],

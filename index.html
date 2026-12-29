@@ -452,8 +452,30 @@ tr:last-child td{border-bottom:none}
   </div>
 </div>
 
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  const fbCfg={apiKey:"AIzaSyAjTD5TGAaS2Pw24pzHFpEzhJj9jutSNWw",authDomain:"queencess-storage.firebaseapp.com",databaseURL:"https://queencess-storage-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"queencess-storage",storageBucket:"queencess-storage.firebasestorage.app",messagingSenderId:"98291316875",appId:"1:98291316875:web:36fc869ff24e2fe370bc8e"};
+  const fbApp=initializeApp(fbCfg);
+  const db=getDatabase(fbApp);
+  window._fbDb=db;
+  window._fbRef=ref;
+  window._fbSet=set;
+  window._fbOnValue=onValue;
+  // Sync functions exposed to main script
+  window.fbSyncLogs=function(data){try{set(ref(db,"pos/logs"),data);}catch(e){}}
+  window.fbSyncProducts=function(data){try{set(ref(db,"pos/products"),data);}catch(e){}}
+  window.fbSyncRestocks=function(data){try{set(ref(db,"pos/restocks"),data);}catch(e){}}
+  window.fbSyncTracking=function(data){try{set(ref(db,"pos/tracking"),data);}catch(e){}}
+  window.fbSyncAttend=function(data){try{set(ref(db,"pos/attendance"),data);}catch(e){}}
+  window.fbSyncUsers=function(data){try{set(ref(db,"pos/users"),data);}catch(e){}}
+  // Listen for live product/order updates (for manager monitor)
+  window.fbListenLogs=function(cb){try{onValue(ref(db,"pos/logs"),s=>{if(s.exists())cb(s.val());});}catch(e){}}
+  window.fbListenProducts=function(cb){try{onValue(ref(db,"pos/products"),s=>{if(s.exists())cb(s.val());});}catch(e){}}
+  console.log("Firebase ready");
+</script>
 <script>
-// ═══════════════════════
 // DEFAULTS
 // ═══════════════════════
 const DU=[
@@ -1166,16 +1188,16 @@ let suppliers = JSON.parse(localStorage.getItem('pos_sups')    ||'null')||[...SU
 let branches  = JSON.parse(localStorage.getItem('pos_brnch')   ||'null')||[...BRANCHES];
 let subcats   = JSON.parse(localStorage.getItem('pos_subs')    ||'null')||[...DSUBS];
 
-const sv  =()=>localStorage.setItem('pos_users',  JSON.stringify(users));
+const sv  =()=>{localStorage.setItem('pos_users',JSON.stringify(users));if(window.fbSyncUsers)window.fbSyncUsers(users);};
 // Migrate STAFF→PERSONNEL on load
 users.forEach(u=>{if(u.role==='STAFF')u.role='PERSONNEL';});
 if(!users.find(u=>u.name==='QUEENIE')){users.unshift({id:1,name:'QUEENIE',role:'MANAGER',pin:'112921'});}
 sv();
-const sp2 =()=>localStorage.setItem('pos_prods',  JSON.stringify(products));
-const sl  =()=>localStorage.setItem('pos_logs',   JSON.stringify(logs));
-const sr2 =()=>localStorage.setItem('pos_restock',JSON.stringify(restocks));
-const st2 =()=>localStorage.setItem('pos_track',  JSON.stringify(tracking));
-const sa  =()=>localStorage.setItem('pos_attend', JSON.stringify(attend));
+const sp2 =()=>{localStorage.setItem('pos_prods',JSON.stringify(products));if(window.fbSyncProducts)window.fbSyncProducts(products);};
+const sl  =()=>{localStorage.setItem('pos_logs',JSON.stringify(logs));if(window.fbSyncLogs)window.fbSyncLogs(logs);};
+const sr2 =()=>{localStorage.setItem('pos_restock',JSON.stringify(restocks));if(window.fbSyncRestocks)window.fbSyncRestocks(restocks);};
+const st2 =()=>{localStorage.setItem('pos_track',JSON.stringify(tracking));if(window.fbSyncTracking)window.fbSyncTracking(tracking);};
+const sa  =()=>{localStorage.setItem('pos_attend',JSON.stringify(attend));if(window.fbSyncAttend)window.fbSyncAttend(attend);};
 const sc2 =()=>localStorage.setItem('pos_cats',   JSON.stringify(categories));
 const ss2 =()=>localStorage.setItem('pos_sups',   JSON.stringify(suppliers));
 const sb2 =()=>localStorage.setItem('pos_brnch',  JSON.stringify(branches));
@@ -2251,6 +2273,16 @@ function clrLogs(){if(!confirm('Clear all transaction history?'))return;logs=[];
 // DASHBOARD
 // ═══════════════════════
 function renderDash(){
+  // Live monitor: listen for Firebase updates
+  if(window.fbListenLogs){
+    window.fbListenLogs(function(data){
+      if(!Array.isArray(data))return;
+      const el=document.getElementById('fbLiveLog');
+      if(!el)return;
+      const latest=data.slice(0,5);
+      el.innerHTML=latest.map(l=>`<div style="padding:6px 0;border-bottom:1px solid var(--bo);font-size:.78rem"><b>${l.customer||'Walk-in'}</b> - ?${(l.total||0).toLocaleString()} <span style="color:var(--mu);font-size:.7rem">${l.date||''} · ${l.user||''}</span></div>`).join('')||'<div style="color:var(--mu);font-size:.8rem">No transactions yet.</div>';
+    });
+  }
   const totalSales=logs.filter(l=>l.types?.includes('sale')).reduce((s,l)=>s+l.total,0);
   const totalProfit=logs.filter(l=>l.types?.includes('sale')).reduce((s,l)=>s+(l.profit||0),0);
   const totalOrders=logs.length;
@@ -2266,6 +2298,10 @@ function renderDash(){
   });
   document.getElementById('dashCnt').innerHTML=`
     <div class="dash-grid">
+    <div class="card" style="margin-bottom:13px">
+      <h3 style="margin:0 0 8px;font-size:.9rem">📡 Live Activity Monitor</h3>
+      <div id="fbLiveLog" style="min-height:40px"><div style="color:var(--mu);font-size:.8rem">Connecting to live feed...</div></div>
+    </div>
       <div class="dkpi a"><div class="dk-l">Total Sales</div><div class="dk-v">₱${totalSales.toLocaleString()}</div></div>
       <div class="dkpi pu"><div class="dk-l">Total Profit</div><div class="dk-v">₱${totalProfit.toLocaleString()}</div></div>
       <div class="dkpi"><div class="dk-l">Orders</div><div class="dk-v">${totalOrders}</div></div>

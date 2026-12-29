@@ -2297,7 +2297,6 @@ function renderDash(){
       if(el2)el2.innerHTML='<div style="color:var(--mu);font-size:.8rem">Firebase not connected.</div>';
     }
   },800);
-  }
   const totalSales=logs.filter(l=>l.types?.includes('sale')).reduce((s,l)=>s+l.total,0);
   const totalProfit=logs.filter(l=>l.types?.includes('sale')).reduce((s,l)=>s+(l.profit||0),0);
   const totalOrders=logs.length;

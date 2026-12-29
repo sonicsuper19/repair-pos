@@ -452,27 +452,37 @@ tr:last-child td{border-bottom:none}
   </div>
 </div>
 
-<!-- Firebase SDK (compat) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<!-- Firebase async loader - does not block page -->
 <script>
-  (function(){
-    try{
-      var fbCfg={apiKey:"AIzaSyAjTD5TGAaS2Pw24pzHFpEzhJj9jutSNWw",authDomain:"queencess-storage.firebaseapp.com",databaseURL:"https://queencess-storage-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"queencess-storage",storageBucket:"queencess-storage.firebasestorage.app",messagingSenderId:"98291316875",appId:"1:98291316875:web:36fc869ff24e2fe370bc8e"};
-      if(!firebase.apps.length)firebase.initializeApp(fbCfg);
-      var db=firebase.database();
-      window.fbSyncLogs=function(d){db.ref("pos/logs").set(d).catch(function(){});}
-      window.fbSyncProducts=function(d){db.ref("pos/products").set(d).catch(function(){});}
-      window.fbSyncRestocks=function(d){db.ref("pos/restocks").set(d).catch(function(){});}
-      window.fbSyncTracking=function(d){db.ref("pos/tracking").set(d).catch(function(){});}
-      window.fbSyncAttend=function(d){db.ref("pos/attendance").set(d).catch(function(){});}
-      window.fbSyncUsers=function(d){db.ref("pos/users").set(d).catch(function(){});}
-      window.fbListenLogs=function(cb){db.ref("pos/logs").on("value",function(s){if(s.exists())cb(s.val());});}
-      window.fbListenProducts=function(cb){db.ref("pos/products").on("value",function(s){if(s.exists())cb(s.val());});}
-      window.fbReady=true;
-      console.log("Firebase ready");
-    }catch(e){console.warn("Firebase init failed",e);}
-  })();
+(function(){
+  function loadFb(){
+    var s1=document.createElement("script");
+    s1.src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js";
+    s1.onload=function(){
+      var s2=document.createElement("script");
+      s2.src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js";
+      s2.onload=function(){
+        try{
+          var cfg={apiKey:"AIzaSyAjTD5TGAaS2Pw24pzHFpEzhJj9jutSNWw",authDomain:"queencess-storage.firebaseapp.com",databaseURL:"https://queencess-storage-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"queencess-storage",storageBucket:"queencess-storage.firebasestorage.app",messagingSenderId:"98291316875",appId:"1:98291316875:web:36fc869ff24e2fe370bc8e"};
+          if(!firebase.apps.length)firebase.initializeApp(cfg);
+          var db=firebase.database();
+          window.fbSyncLogs=function(d){try{db.ref("pos/logs").set(d);}catch(e){}}
+          window.fbSyncProducts=function(d){try{db.ref("pos/products").set(d);}catch(e){}}
+          window.fbSyncRestocks=function(d){try{db.ref("pos/restocks").set(d);}catch(e){}}
+          window.fbSyncTracking=function(d){try{db.ref("pos/tracking").set(d);}catch(e){}}
+          window.fbSyncAttend=function(d){try{db.ref("pos/attendance").set(d);}catch(e){}}
+          window.fbSyncUsers=function(d){try{db.ref("pos/users").set(d);}catch(e){}}
+          window.fbListenLogs=function(cb){db.ref("pos/logs").on("value",function(s){if(s.exists())cb(s.val());});}
+          window.fbReady=true;
+          console.log("Firebase ready");
+        }catch(e){console.warn("Firebase fail",e);}
+      };
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s1);
+  }
+  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",loadFb);}else{loadFb();}
+})();
 </script>
 <script>
 // DEFAULTS

@@ -452,28 +452,27 @@ tr:last-child td{border-bottom:none}
   </div>
 </div>
 
-<!-- Firebase SDK -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getDatabase, ref, set, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-  const fbCfg={apiKey:"AIzaSyAjTD5TGAaS2Pw24pzHFpEzhJj9jutSNWw",authDomain:"queencess-storage.firebaseapp.com",databaseURL:"https://queencess-storage-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"queencess-storage",storageBucket:"queencess-storage.firebasestorage.app",messagingSenderId:"98291316875",appId:"1:98291316875:web:36fc869ff24e2fe370bc8e"};
-  const fbApp=initializeApp(fbCfg);
-  const db=getDatabase(fbApp);
-  window._fbDb=db;
-  window._fbRef=ref;
-  window._fbSet=set;
-  window._fbOnValue=onValue;
-  // Sync functions exposed to main script
-  window.fbSyncLogs=function(data){try{set(ref(db,"pos/logs"),data);}catch(e){}}
-  window.fbSyncProducts=function(data){try{set(ref(db,"pos/products"),data);}catch(e){}}
-  window.fbSyncRestocks=function(data){try{set(ref(db,"pos/restocks"),data);}catch(e){}}
-  window.fbSyncTracking=function(data){try{set(ref(db,"pos/tracking"),data);}catch(e){}}
-  window.fbSyncAttend=function(data){try{set(ref(db,"pos/attendance"),data);}catch(e){}}
-  window.fbSyncUsers=function(data){try{set(ref(db,"pos/users"),data);}catch(e){}}
-  // Listen for live product/order updates (for manager monitor)
-  window.fbListenLogs=function(cb){try{onValue(ref(db,"pos/logs"),s=>{if(s.exists())cb(s.val());});}catch(e){}}
-  window.fbListenProducts=function(cb){try{onValue(ref(db,"pos/products"),s=>{if(s.exists())cb(s.val());});}catch(e){}}
-  console.log("Firebase ready");
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+  (function(){
+    try{
+      var fbCfg={apiKey:"AIzaSyAjTD5TGAaS2Pw24pzHFpEzhJj9jutSNWw",authDomain:"queencess-storage.firebaseapp.com",databaseURL:"https://queencess-storage-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"queencess-storage",storageBucket:"queencess-storage.firebasestorage.app",messagingSenderId:"98291316875",appId:"1:98291316875:web:36fc869ff24e2fe370bc8e"};
+      if(!firebase.apps.length)firebase.initializeApp(fbCfg);
+      var db=firebase.database();
+      window.fbSyncLogs=function(d){db.ref("pos/logs").set(d).catch(function(){});}
+      window.fbSyncProducts=function(d){db.ref("pos/products").set(d).catch(function(){});}
+      window.fbSyncRestocks=function(d){db.ref("pos/restocks").set(d).catch(function(){});}
+      window.fbSyncTracking=function(d){db.ref("pos/tracking").set(d).catch(function(){});}
+      window.fbSyncAttend=function(d){db.ref("pos/attendance").set(d).catch(function(){});}
+      window.fbSyncUsers=function(d){db.ref("pos/users").set(d).catch(function(){});}
+      window.fbListenLogs=function(cb){db.ref("pos/logs").on("value",function(s){if(s.exists())cb(s.val());});}
+      window.fbListenProducts=function(cb){db.ref("pos/products").on("value",function(s){if(s.exists())cb(s.val());});}
+      window.fbReady=true;
+      console.log("Firebase ready");
+    }catch(e){console.warn("Firebase init failed",e);}
+  })();
 </script>
 <script>
 // DEFAULTS
@@ -2274,14 +2273,20 @@ function clrLogs(){if(!confirm('Clear all transaction history?'))return;logs=[];
 // ═══════════════════════
 function renderDash(){
   // Live monitor: listen for Firebase updates
-  if(window.fbListenLogs){
-    window.fbListenLogs(function(data){
-      if(!Array.isArray(data))return;
-      const el=document.getElementById('fbLiveLog');
-      if(!el)return;
-      const latest=data.slice(0,5);
-      el.innerHTML=latest.map(l=>`<div style="padding:6px 0;border-bottom:1px solid var(--bo);font-size:.78rem"><b>${l.customer||'Walk-in'}</b> - ?${(l.total||0).toLocaleString()} <span style="color:var(--mu);font-size:.7rem">${l.date||''} · ${l.user||''}</span></div>`).join('')||'<div style="color:var(--mu);font-size:.8rem">No transactions yet.</div>';
-    });
+  setTimeout(function(){
+    if(window.fbListenLogs){
+      window.fbListenLogs(function(data){
+        if(!Array.isArray(data))return;
+        var el=document.getElementById('fbLiveLog');
+        if(!el)return;
+        var latest=data.slice(0,5);
+        el.innerHTML=latest.length?latest.map(function(l){return'<div style="padding:6px 0;border-bottom:1px solid var(--bo);font-size:.78rem"><b>'+(l.customer||'Walk-in')+'</b> &mdash; &#8369;'+(l.total||0).toLocaleString()+' <span style="color:var(--mu);font-size:.7rem">'+(l.date||'')+' &middot; '+(l.user||'')+'</span></div>'}).join(''):'<div style="color:var(--mu);font-size:.8rem">No transactions yet.</div>';
+      });
+    } else {
+      var el2=document.getElementById('fbLiveLog');
+      if(el2)el2.innerHTML='<div style="color:var(--mu);font-size:.8rem">Firebase not connected.</div>';
+    }
+  },800);
   }
   const totalSales=logs.filter(l=>l.types?.includes('sale')).reduce((s,l)=>s+l.total,0);
   const totalProfit=logs.filter(l=>l.types?.includes('sale')).reduce((s,l)=>s+(l.profit||0),0);

@@ -1,4 +1,4 @@
-﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -472,6 +472,7 @@ tr:last-child td{border-bottom:none}
           window.fbSyncPayroll=function(d){try{db.ref("pos/payroll_settings").set(d);}catch(e){}};
           window.fbSyncPayrollRec=function(d){try{db.ref("pos/payroll_records").set(d);}catch(e){}};
           window.fbListenPayrollRec=function(cb){db.ref("pos/payroll_records").on("value",function(s){if(s.exists())cb(s.val());});};
+          window.fbListenAttend=function(cb){db.ref("pos/attendance").on("value",function(s){cb(s.exists()?s.val():[]);});};
           window.fbReady=true;
           console.log("Firebase ready");
         }catch(e){console.warn("Firebase fail",e);}
@@ -1306,7 +1307,8 @@ function login(){
     // Load payroll settings and records from Firebase
     if(window.fbListenPayrollRec&&!window._fbPayRecMerged){window._fbPayRecMerged=true;window.fbListenPayrollRec(function(d){if(!Array.isArray(d)||d.length===0)return;payrollRecords=d;localStorage.setItem('pos_payroll_records',JSON.stringify(payrollRecords));});}
     if(window.fbListenPayroll&&!window._fbPayMerged){window._fbPayMerged=true;window.fbListenPayroll(function(d){if(d&&typeof d==='object'){payrollSettings=d;localStorage.setItem('pos_payroll_settings',JSON.stringify(payrollSettings));}});}
-    // Start Firebase live stock sync after login
+    // Real-time attendance listener -- MANAGER gets live pending notifications
+    if(window.fbListenAttend&&!window._fbAttendListening){window._fbAttendListening=true;window.fbListenAttend(function(fbAttend){if(!Array.isArray(fbAttend))return;attend=fbAttend;localStorage.setItem('pos_attend',JSON.stringify(attend));var pending=attend.filter(function(a){return a.status==='pending';});var badge=document.getElementById('pendingBadge');if(badge){badge.textContent=pending.length>0?pending.length:'';badge.style.display=pending.length>0?'inline':'none';}if(session&&session.role==='MANAGER'&&pending.length>0){var tpBtn=document.getElementById('tPayroll');if(tpBtn&&!tpBtn.querySelector('.pbdg')){var b=document.createElement('span');b.id='pbdg';b.className='pbdg';b.style.cssText='background:#ef4444;color:#fff;border-radius:50%;padding:0 5px;font-size:.7rem;margin-left:4px';b.textContent=pending.length;tpBtn.appendChild(b);}else if(tpBtn&&tpBtn.querySelector('.pbdg')){tpBtn.querySelector('.pbdg').textContent=pending.length;}}else{var pbtOld=document.getElementById('pbdg');if(pbtOld)pbtOld.remove();}var curPage=document.querySelector('.pg.on');if(curPage&&curPage.id==='pg-payroll')renderPayroll();});}    // Start Firebase live stock sync after login
     if(window.fbListenProducts){
       window.fbListenProducts(function(fbProds){
         if(!Array.isArray(fbProds))return;
@@ -2370,12 +2372,10 @@ function doTimeInOut(){
   var type=hasConfIn?'TIME OUT':'TIME IN';
   var rec={uid:session.id,name:session.name,type:type,dt:now.toLocaleString('en-PH'),dk:dk,ts:ts,status:type==='TIME OUT'?'confirmed':'pending',id:'att_'+ts+'_'+session.id};
   attend.push(rec);
-  var sa_fn=window['sa_fn']||(function(){localStorage.setItem('pos_attend',JSON.stringify(attend));if(window.fbSyncAttend)window.fbSyncAttend(attend);});
-  sa_fn();
+  localStorage.setItem('pos_attend',JSON.stringify(attend));if(window.fbSyncAttend)window.fbSyncAttend(attend);
   if(type==='TIME IN'){alert('Time In request sent! Waiting for manager confirmation.');}
   else{alert('Time Out recorded: '+now.toLocaleTimeString('en-PH'));}
   updateTimePillBtn();
-  if(type==='TIME IN'&&window.fbSyncAttend){window.fbSyncAttend(attend);}
 }
 function confirmAttend(attId){
   var idx2=attend.findIndex(function(a){return a.id===attId;});

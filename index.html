@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -468,6 +468,10 @@ tr:last-child td{border-bottom:none}
           window.fbSyncUsers=function(d){try{db.ref("pos/users").set(d);}catch(e){}}
           window.fbListenLogs=function(cb){db.ref("pos/logs").on("value",function(s){if(s.exists())cb(s.val());});}
           window.fbListenProducts=function(cb){db.ref("pos/products").on("value",function(s){if(s.exists())cb(s.val());});};
+          window.fbListenUsers=function(cb){db.ref("pos/users").on("value",function(s){if(s.exists())cb(s.val());});};
+          window.fbSyncPayroll=function(d){try{db.ref("pos/payroll_settings").set(d);}catch(e){}};
+          window.fbSyncPayrollRec=function(d){try{db.ref("pos/payroll_records").set(d);}catch(e){}};
+          window.fbListenPayrollRec=function(cb){db.ref("pos/payroll_records").on("value",function(s){if(s.exists())cb(s.val());});};
           window.fbReady=true;
           console.log("Firebase ready");
         }catch(e){console.warn("Firebase fail",e);}
@@ -1297,6 +1301,11 @@ function login(){
     document.getElementById('hu').textContent=u.name+' ('+u.role+')';
     applyRole();
     rct();rpg();
+    // Sync users from Firebase (shared across all devices, manager-created only)
+    if(window.fbListenUsers&&!window._fbUsersMerged){window._fbUsersMerged=true;window.fbListenUsers(function(fbUsers){if(!Array.isArray(fbUsers)||fbUsers.length===0)return;users=fbUsers;localStorage.setItem('pos_users',JSON.stringify(users));ruck();});}
+    // Load payroll settings and records from Firebase
+    if(window.fbListenPayrollRec&&!window._fbPayRecMerged){window._fbPayRecMerged=true;window.fbListenPayrollRec(function(d){if(!Array.isArray(d)||d.length===0)return;payrollRecords=d;localStorage.setItem('pos_payroll_records',JSON.stringify(payrollRecords));});}
+    if(window.fbListenPayroll&&!window._fbPayMerged){window._fbPayMerged=true;window.fbListenPayroll(function(d){if(d&&typeof d==='object'){payrollSettings=d;localStorage.setItem('pos_payroll_settings',JSON.stringify(payrollSettings));}});}
     // Start Firebase live stock sync after login
     if(window.fbListenProducts){
       window.fbListenProducts(function(fbProds){
@@ -2598,6 +2607,8 @@ function saveUser(){
   if(pin&&pin!==pin2)return alert('PINs do not match.');
   if(!eid&&!pin)return alert('Enter a PIN for the new user.');
   if(pin&&isNaN(Number(pin)))return alert('PIN must be numbers only.');
+  const dupCheck=users.find(x=>x.name===nm&&(!eid||x.id!==parseInt(eid)));
+  if(dupCheck)return alert(nm+' already exists. Each name must be unique.');
   if(eid){
     const u=users.find(x=>x.id===parseInt(eid));
     if(u){

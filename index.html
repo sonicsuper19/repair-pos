@@ -1301,7 +1301,7 @@ function logout(){
 // ═══════════════════════
 function sp(id,btn){
   if(!session)return;
-  if(session.role!=='MANAGER'&&id!=='pos')return;
+  if(session.role!=='MANAGER'&&id!=='pos'&&!(session.role==='PERSONNEL'&&id==='payroll'))return;
   document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.nt button').forEach(b=>b.classList.remove('on'));
   document.getElementById('pg-'+id).classList.add('on');

@@ -2282,53 +2282,52 @@ function clrLogs(){if(!confirm('Clear all transaction history?'))return;logs=[];
 // DASHBOARD
 // ═══════════════════════
 function renderDash(){
-  function buildDashHTML(logsData){
-    var totalSales=logsData.filter(function(l){return l.types&&l.types.includes('sale');}).reduce(function(s,l){return s+(l.total||0);},0);
-    var totalProfit=logsData.filter(function(l){return l.types&&l.types.includes('sale');}).reduce(function(s,l){return s+(l.profit||0);},0);
-    var totalOrders=logsData.length;
-    var totalDeliveries=logsData.filter(function(l){return l.types&&l.types.includes('delivery');}).length;
-    var lowStock=products.filter(function(p){return p.stock>0&&p.stock<99&&p.stock<=p.low;});
-    var outStock=products.filter(function(p){return p.stock===0;});
-    var skuSales={};
-    logsData.forEach(function(l){(l.entries||[]).filter(function(e){return e.txnType==='sale';}).forEach(function(e){skuSales[e.sku]=(skuSales[e.sku]||0)+e.qty;});});
-    var topProds=Object.entries(skuSales).sort(function(a,b){return b[1]-a[1];}).slice(0,10).map(function(kv){var p=products.find(function(x){return x.sku===parseInt(kv[0]);});return{name:p?p.name:'SKU '+kv[0],qty:kv[1],sku:parseInt(kv[0])};});
-    var lowOutRows=[...outStock,...lowStock].map(function(p){return '<tr><td style="font-size:.65rem;color:var(--mu)">'+p.sku+'</td><td>'+(p.icon||'')+ ' '+p.name+'</td><td>'+(p.stock===0?'<span class="bdg bzer">OUT</span>':'<span class="bdg blow">'+p.stock+'</span>')+'</td></tr>';}).join('');
-    var topRows=topProds.map(function(p,i){return '<tr><td><span class="bdg '+(i<3?'bok':'bzer')+'">'+('#'+(i+1))+'</span></td><td><b>'+p.name+'</b></td><td><b>'+p.qty+'</b></td></tr>';}).join('');
-    document.getElementById('dashCnt').innerHTML=
-      '<div class="dash-grid">'+
-      '<div class="card" style="margin-bottom:13px"><h3 style="margin:0 0 8px;font-size:.9rem">Live Activity Monitor</h3><div id="fbLiveLog" style="min-height:40px"><div style="color:var(--mu);font-size:.8rem">Loading...</div></div></div>'+
-      '<div class="dkpi a"><div class="dk-l">Total Sales</div><div class="dk-v">P'+totalSales.toLocaleString()+'</div></div>'+
-      '<div class="dkpi pu"><div class="dk-l">Total Profit</div><div class="dk-v">P'+totalProfit.toLocaleString()+'</div></div>'+
-      '<div class="dkpi"><div class="dk-l">Orders</div><div class="dk-v">'+totalOrders+'</div></div>'+
-      '<div class="dkpi"><div class="dk-l">Deliveries</div><div class="dk-v">'+totalDeliveries+'</div></div>'+
-      '<div class="dkpi d"><div class="dk-l">Low Stock</div><div class="dk-v">'+lowStock.length+'<div class="dk-s">products</div></div></div>'+
-      '<div class="dkpi w"><div class="dk-l">Out of Stock</div><div class="dk-v">'+outStock.length+'<div class="dk-s">products</div></div></div>'+
-      '<div class="dkpi"><div class="dk-l">Total Products</div><div class="dk-v">'+products.length+'</div></div>'+
-      '<div class="dkpi"><div class="dk-l">Restock Entries</div><div class="dk-v">'+restocks.length+'</div></div>'+
-      '</div>'+
-      '<div class="top-grid">'+
-      '<div class="card"><h3>Top Selling Products</h3>'+(topProds.length===0?'<p style="color:var(--mu);font-size:.8rem">No sales data yet.</p>':'<table><thead><tr><th>Rank</th><th>Product</th><th>Qty Sold</th></tr></thead><tbody>'+topRows+'</tbody></table>')+'</div>'+
-      '<div class="card"><h3>Low / Out of Stock</h3>'+(lowStock.length===0&&outStock.length===0?'<p style="color:var(--a);font-size:.8rem">All stocks OK!</p>':'<table><thead><tr><th>SKU</th><th>Product</th><th>Stock</th></tr></thead><tbody>'+lowOutRows+'</tbody></table>')+'</div>'+
-      '</div>';
+  var dt=window._dTab||'ov';
+  function sw(t){window._dTab=t;renderDash();}
+  var tabHtml='<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;">'
+    +'<button onclick="(function(){window._dTab='+String.fromCharCode(39)+'ov'+String.fromCharCode(39)+';renderDash();})()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='ov'?'var(--a)':'var(--bg)')+';color:'+(dt==='ov'?'#fff':'var(--tx)')+';">Overview</button>'
+    +'<button onclick="(function(){window._dTab='+String.fromCharCode(39)+'lv'+String.fromCharCode(39)+';renderDash();})()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='lv'?'var(--a)':'var(--bg)')+';color:'+(dt==='lv'?'#fff':'var(--tx)')+';">Live Monitor</button>'
+    +'<button onclick="(function(){window._dTab='+String.fromCharCode(39)+'at'+String.fromCharCode(39)+';renderDash();})()" style="padding:6px 16px;border:none;border-radius:20px;cursor:pointer;font-weight:600;font-size:.8rem;background:'+(dt==='at'?'var(--a)':'var(--bg)')+';color:'+(dt==='at'?'#fff':'var(--tx)')+';">Attendance</button>'
+    +'</div>';
+  var body='';
+  if(dt==='ov'){
+    var ts=logs.filter(function(l){return l.types&&l.types.includes('sale');}).reduce(function(s,l){return s+(l.total||0);},0);
+    var tp=logs.filter(function(l){return l.types&&l.types.includes('sale');}).reduce(function(s,l){return s+(l.profit||0);},0);
+    var to=logs.length;
+    var td=logs.filter(function(l){return l.types&&l.types.includes('delivery');}).length;
+    var ls=products.filter(function(p){return p.stock>0&&p.stock<99&&p.stock<=p.low;});
+    var os=products.filter(function(p){return p.stock===0;});
+    var ss={};
+    logs.forEach(function(l){(l.entries||[]).filter(function(e){return e.txnType==='sale';}).forEach(function(e){ss[e.sku]=(ss[e.sku]||0)+e.qty;});});
+    var top=Object.entries(ss).sort(function(a,b){return b[1]-a[1];}).slice(0,10).map(function(kv){var p=products.find(function(x){return x.sku===parseInt(kv[0]);});return{name:p?p.name:'SKU '+kv[0],qty:kv[1]};});
+    var lor=[...os,...ls].map(function(p){return '<tr><td style="font-size:.65rem;color:var(--mu)">'+p.sku+'</td><td>'+(p.icon||'')+' '+p.name+'</td><td>'+(p.stock===0?'<span class="bdg bzer">OUT</span>':'<span class="bdg blow">'+p.stock+'</span>')+'</td></tr>';}).join('');
+    var tr=top.map(function(p,i){return '<tr><td><span class="bdg '+(i<3?'bok':'bzer')+'">#'+(i+1)+'</span></td><td><b>'+p.name+'</b></td><td><b>'+p.qty+'</b></td></tr>';}).join('');
+    body='<div class="dash-grid">'
+      +'<div class="dkpi a"><div class="dk-l">Total Sales</div><div class="dk-v">P'+ts.toLocaleString()+'</div></div>'
+      +'<div class="dkpi pu"><div class="dk-l">Total Profit</div><div class="dk-v">P'+tp.toLocaleString()+'</div></div>'
+      +'<div class="dkpi"><div class="dk-l">Orders</div><div class="dk-v">'+to+'</div></div>'
+      +'<div class="dkpi"><div class="dk-l">Deliveries</div><div class="dk-v">'+td+'</div></div>'
+      +'<div class="dkpi d"><div class="dk-l">Low Stock</div><div class="dk-v">'+ls.length+'<div class="dk-s">products</div></div></div>'
+      +'<div class="dkpi w"><div class="dk-l">Out of Stock</div><div class="dk-v">'+os.length+'<div class="dk-s">products</div></div></div>'
+      +'<div class="dkpi"><div class="dk-l">Total Products</div><div class="dk-v">'+products.length+'</div></div>'
+      +'<div class="dkpi"><div class="dk-l">Restock Entries</div><div class="dk-v">'+restocks.length+'</div></div>'
+      +'</div>'
+      +'<div class="top-grid">'
+      +'<div class="card"><h3>Top Selling Products</h3>'+(top.length===0?'<p style="color:var(--mu);font-size:.8rem">No sales yet.</p>':'<table><thead><tr><th>Rank</th><th>Product</th><th>Qty</th></tr></thead><tbody>'+tr+'</tbody></table>')+'</div>'
+      +'<div class="card"><h3>Low / Out of Stock</h3>'+(ls.length===0&&os.length===0?'<p style="color:var(--a);font-size:.8rem">All stocks OK!</p>':'<table><thead><tr><th>SKU</th><th>Product</th><th>Stock</th></tr></thead><tbody>'+lor+'</tbody></table>')+'</div>'
+      +'</div>';
+    if(window.fbListenLogs){setTimeout(function(){window.fbListenLogs(function(d){if(!Array.isArray(d))return;logs=d;localStorage.setItem('pos_logs',JSON.stringify(d));renderDash();});},600);}
+  } else if(dt==='lv'){
+    body='<div class="card"><h3>Live Transactions</h3><div id="fbLiveLog" style="min-height:60px"><div style="color:var(--mu);font-size:.8rem">Connecting...</div></div></div>';
+    setTimeout(function(){
+      if(window.fbListenLogs){window.fbListenLogs(function(d){if(!Array.isArray(d))return;logs=d;localStorage.setItem('pos_logs',JSON.stringify(d));var el=document.getElementById('fbLiveLog');if(!el)return;el.innerHTML=d.length?d.slice(0,30).map(function(l){return'<div style="padding:7px 0;border-bottom:1px solid var(--bo);font-size:.8rem"><b>'+(l.customer||'Walk-in')+'</b> &mdash; P'+(l.total||0).toLocaleString()+' <span class="bdg">'+(l.payment||'')+'</span> <span style="color:var(--mu);font-size:.7rem">'+(l.date||'')+' &middot; '+(l.user||'')+'</span></div>';}).join(''):'<p style="color:var(--mu);font-size:.8rem">No transactions yet.</p>';});
+      } else {var e=document.getElementById('fbLiveLog');if(e)e.innerHTML='<p style="color:var(--mu);font-size:.8rem">Firebase not connected.</p>';}
+    },600);
+  } else if(dt==='at'){
+    var arows=attend.slice().reverse().map(function(a){return'<tr><td><b>'+a.name+'</b></td><td><span class="bdg '+(a.type==='TIME IN'?'bok':'bzer')+'">'+(a.type==='TIME IN'?'IN':'OUT')+'</span></td><td style="font-size:.75rem">'+a.dt+'</td></tr>';}).join('');
+    body='<div class="card"><h3>Login / Logout Records</h3>'+(arows?'<div class="tbl-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Date & Time</th></tr></thead><tbody>'+arows+'</tbody></table></div>':'<p style="color:var(--mu);font-size:.8rem">No records yet.</p>')+'</div>';
   }
-  buildDashHTML(logs);
-  setTimeout(function(){
-    if(window.fbListenLogs){
-      window.fbListenLogs(function(fbLogs){
-        if(!Array.isArray(fbLogs))return;
-        logs=fbLogs;
-        localStorage.setItem('pos_logs',JSON.stringify(logs));
-        buildDashHTML(logs);
-        var el=document.getElementById('fbLiveLog');
-        if(!el)return;
-        var latest=fbLogs.slice(0,5);
-        el.innerHTML=latest.length?latest.map(function(l){return'<div style="padding:6px 0;border-bottom:1px solid var(--bo);font-size:.78rem"><b>'+(l.customer||'Walk-in')+'</b> - P'+(l.total||0).toLocaleString()+' <span style="color:var(--mu);font-size:.7rem">'+(l.date||'')+' · '+(l.user||'')+'</span></div>';}).join(''):'<div style="color:var(--mu);font-size:.8rem">No transactions yet.</div>';
-      });
-    } else {
-      var el2=document.getElementById('fbLiveLog');
-      if(el2)el2.innerHTML='<div style="color:var(--mu);font-size:.8rem">Firebase not connected.</div>';
-    }
-  },800);
+  document.getElementById('dashCnt').innerHTML=tabHtml+body;
 }
 
 // ═══════════════════════

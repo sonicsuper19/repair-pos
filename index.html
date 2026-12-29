@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -2357,12 +2357,14 @@ function updateTimePillBtn(){
   var todayRecs=attend.filter(function(a){return a.uid===session.id&&a.dk===dk;});
   var hasIn=todayRecs.some(function(a){return a.type==='TIME IN'&&a.status==='confirmed';});
   var hasPendIn=todayRecs.some(function(a){return a.type==='TIME IN'&&a.status==='pending';});
-  var hasOut=todayRecs.some(function(a){return a.type==='TIME OUT';});
-  if(!hasIn&&!hasPendIn){btn.textContent='TIME IN';btn.style.background='#22c55e';}
-  else if(hasPendIn&&!hasIn){btn.textContent='Pending...';btn.style.background='#f59e0b';btn.disabled=true;return;}
-  else if(hasIn&&!hasOut){btn.textContent='TIME OUT';btn.style.background='#ef4444';}
-  else{btn.textContent='Done \u2713';btn.style.background='#6b7280';btn.disabled=true;return;}
+  var hasOut=todayRecs.some(function(a){return a.type==='TIME OUT'&&a.status==='confirmed';});
+  var hasPendOut=todayRecs.some(function(a){return a.type==='TIME OUT'&&a.status==='pending';});
   btn.disabled=false;
+  if(!hasIn&&!hasPendIn){btn.textContent='TIME IN';btn.style.background='#22c55e';}
+  else if(hasPendIn&&!hasIn){btn.textContent='Pending In...';btn.style.background='#f59e0b';btn.disabled=true;}
+  else if(hasIn&&!hasOut&&!hasPendOut){btn.textContent='TIME OUT';btn.style.background='#ef4444';}
+  else if(hasPendOut&&!hasOut){btn.textContent='Pending Out...';btn.style.background='#f97316';btn.disabled=true;}
+  else if(hasOut){btn.textContent='Done \u2713';btn.style.background='#6b7280';btn.disabled=true;}
 }
 function doTimeInOut(){
   if(!session||session.role!=='PERSONNEL')return;
@@ -2370,11 +2372,11 @@ function doTimeInOut(){
   var todayRecs=attend.filter(function(a){return a.uid===session.id&&a.dk===dk;});
   var hasConfIn=todayRecs.some(function(a){return a.type==='TIME IN'&&a.status==='confirmed';});
   var type=hasConfIn?'TIME OUT':'TIME IN';
-  var rec={uid:session.id,name:session.name,type:type,dt:now.toLocaleString('en-PH'),dk:dk,ts:ts,status:type==='TIME OUT'?'confirmed':'pending',id:'att_'+ts+'_'+session.id};
+  var rec={uid:session.id,name:session.name,type:type,dt:now.toLocaleString('en-PH'),dk:dk,ts:ts,status:'pending',id:'att_'+ts+'_'+session.id};
   attend.push(rec);
   localStorage.setItem('pos_attend',JSON.stringify(attend));if(window.fbSyncAttend)window.fbSyncAttend(attend);
   if(type==='TIME IN'){alert('Time In request sent! Waiting for manager confirmation.');}
-  else{alert('Time Out recorded: '+now.toLocaleTimeString('en-PH'));}
+  else{alert('Time Out request sent! Waiting for manager confirmation.');}
   updateTimePillBtn();
 }
 function confirmAttend(attId){
@@ -2392,7 +2394,49 @@ function savePaySetting(uid,obj){payrollSettings['u'+uid]=obj;spr();}
 function getPayPeriod(anchor){var now=anchor||new Date();var d=now.getDate();var m=now.getMonth();var y=now.getFullYear();var block=Math.floor((d-1)/6);var sd=block*6+1;var ed=Math.min(sd+5,new Date(y,m+1,0).getDate());var s=new Date(y,m,sd);var e=new Date(y,m,ed);var key=y+'-'+(m+1<10?'0'+(m+1):m+1)+'-b'+block;return{start:s,end:e,key:key,blockNum:block,sd:sd,ed:ed};}
 function getAttendForPeriod(uid,start,end){var days={};attend.filter(function(a){return a.uid===uid&&a.dk;}).forEach(function(a){var d=new Date(a.dk+'T12:00:00');if(d>=start&&d<=end){if(!days[a.dk])days[a.dk]={inn:null,out:null,dk:a.dk};if(a.type==='TIME IN'&&(!days[a.dk].inn||a.ts<days[a.dk].inn.ts))days[a.dk].inn=a;if(a.type==='TIME OUT'&&(!days[a.dk].out||a.ts>days[a.dk].out.ts))days[a.dk].out=a;}});return Object.values(days).sort(function(a,b){return a.dk.localeCompare(b.dk);});}
 function calcHours(dayRec){if(!dayRec.inn||!dayRec.out)return 0;return Math.min(8,Math.max(0,(dayRec.out.ts-dayRec.inn.ts)/3600000));}
-function buildPayRows(uid,ps,pp){var days=getAttendForPeriod(uid,pp.start,pp.end);var rowsHtml="";var grossEarnings=0;var allDates=[];var cur=new Date(pp.start);while(cur<=pp.end){allDates.push(cur.toLocaleDateString("en-CA"));cur=new Date(cur.getTime()+86400000);}var dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];var daysOff=ps.daysOff||[];allDates.forEach(function(dk){var dowNum=new Date(dk+"T12:00:00").getDay();var dn=dayNames[dowNum];var dr=days.find(function(x){return x.dk===dk;});var isDayOff=daysOff.includes(dowNum);var present=dr&&dr.inn&&dr.inn.status==="confirmed"?1:0;var earn=present?ps.dailyRate:0;grossEarnings+=earn;var inT=dr&&dr.inn?(dr.inn.dt.indexOf(",")>-1?dr.inn.dt.split(",")[1].trim():""):"-";var outT=dr&&dr.out?(dr.out.dt.indexOf(",")>-1?dr.out.dt.split(",")[1].trim():""):"-";var pendIn=dr&&dr.inn&&dr.inn.status==="pending";var stHtml=present?"<span style=color:#22c55e>Present</span>":isDayOff?"<span style=color:#6b7280>Day Off</span>":pendIn?"<span style=color:#f59e0b>Pending</span>":"<span style=color:#ef4444>Absent</span>";rowsHtml+="<tr><td>"+dn+"</td><td>"+dk.substring(5).replace("-","/")+("</td><td>")+stHtml+"</td><td style=font-size:.75rem>"+inT+"</td><td style=font-size:.75rem>"+outT+"</td><td>&#8369;"+earn.toLocaleString()+"</td></tr>";});return{rowsHtml:rowsHtml,grossEarnings:grossEarnings};}
+function buildPayRows(uid,ps,pp){
+  var days=getAttendForPeriod(uid,pp.start,pp.end);
+  var rowsHtml="";var grossEarnings=0;var totalUndertimeDed=0;
+  var allDates=[];var cur=new Date(pp.start);
+  while(cur<=pp.end){allDates.push(cur.toLocaleDateString("en-CA"));cur=new Date(cur.getTime()+86400000);}
+  var dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  var daysOff=ps.daysOff||[];
+  allDates.forEach(function(dk){
+    var dowNum=new Date(dk+"T12:00:00").getDay();
+    var dn=dayNames[dowNum];
+    var dr=days.find(function(x){return x.dk===dk;});
+    var isDayOff=daysOff.includes(dowNum);
+    var confIn=dr&&dr.inn&&dr.inn.status==="confirmed";
+    var confOut=dr&&dr.out&&dr.out.status==="confirmed";
+    var pendIn=dr&&dr.inn&&dr.inn.status==="pending";
+    var pendOut=dr&&dr.out&&dr.out.status==="pending";
+    var hrs=0;
+    if(confIn&&confOut&&dr.inn.ts&&dr.out.ts){hrs=Math.max(0,(dr.out.ts-dr.inn.ts)/3600000);}
+    var isUndertime=confIn&&confOut&&hrs<8&&hrs>0;
+    var isPresent=confIn&&confOut&&hrs>=8;
+    var isPresentNoOut=confIn&&!confOut&&!pendOut;
+    var earn=0;var undDed=0;
+    if(isPresent||isPresentNoOut){earn=ps.dailyRate;}
+    else if(isUndertime){earn=Math.round((hrs/8)*ps.dailyRate);undDed=ps.dailyRate-earn;totalUndertimeDed+=undDed;}
+    grossEarnings+=earn;
+    var inT=dr&&dr.inn?(dr.inn.dt.indexOf(",")>-1?dr.inn.dt.split(",")[1].trim():""):"-";
+    var outT=dr&&dr.out?(dr.out.dt.indexOf(",")>-1?dr.out.dt.split(",")[1].trim():""):"-";
+    var stHtml;
+    if(isDayOff)stHtml='<span style="color:#6b7280">Day Off</span>';
+    else if(isPresent)stHtml='<span style="color:#22c55e;font-weight:600">Present</span>';
+    else if(isUndertime)stHtml='<span style="color:#f59e0b;font-weight:600">Undertime ('+hrs.toFixed(1)+'h)</span>';
+    else if(isPresentNoOut)stHtml='<span style="color:#22c55e">Present</span>';
+    else if(pendIn)stHtml='<span style="color:#f59e0b">Pending In</span>';
+    else if(pendOut)stHtml='<span style="color:#f97316">Pending Out</span>';
+    else stHtml='<span style="color:#ef4444">Absent</span>';
+    rowsHtml+="<tr><td>"+dn+"</td><td>"+dk.substring(5).replace("-","/")+
+      "</td><td>"+stHtml+
+      "</td><td style='font-size:.75rem'>"+inT+
+      "</td><td style='font-size:.75rem'>"+outT+
+      "</td><td>&#8369;"+earn.toLocaleString()+"</td></tr>";
+  });
+  return{rowsHtml:rowsHtml,grossEarnings:grossEarnings,autoUndertimeDed:totalUndertimeDed};
+}
 function renderPayroll(){
   var el=document.getElementById('payrollCnt');if(!el)return;
   var role=session?session.role:'';
@@ -2407,7 +2451,7 @@ function renderPayroll(){
     var uid=session.id;var ps=getPaySetting(uid);var prKey='u'+uid+'_'+pp.key;
     var rec=payrollRecords.find(function(r){return r.key===prKey;})||{deductions:{late:0,undertime:0,cashAdv:0}};
     var built=buildPayRows(uid,ps,pp);
-    var totalDed=(rec.deductions.late||0)+(rec.deductions.undertime||0)+(rec.deductions.cashAdv||0)+(ps.sss||0)+(ps.pagibig||0);
+    var autoUt=built.autoUndertimeDed||0;var totalDed=(rec.deductions.late||0)+(rec.deductions.undertime||0)+autoUt+(rec.deductions.cashAdv||0)+(ps.sss||0)+(ps.pagibig||0);
     var netPay=built.grossEarnings-totalDed;
     var todayPending=attend.filter(function(a){return a.uid===uid&&a.dk===new Date().toLocaleDateString('en-CA')&&a.status==='pending';});
     var pendHtml=todayPending.length?'<div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:10px;margin-bottom:12px;font-size:.85rem"><b>Pending:</b> Time In waiting for manager confirmation.</div>':'';
@@ -2423,7 +2467,7 @@ function renderPayroll(){
   var rec=payrollRecords.find(function(r){return r.key===prKey;});
   if(!rec){rec={key:prKey,uid:selUser.id,name:selUser.name,period:pp.key,deductions:{late:0,undertime:0,cashAdv:0}};payrollRecords.push(rec);sprec();}
   var built=buildPayRows(selUser.id,ps,pp);
-  var totalDed=(rec.deductions.late||0)+(rec.deductions.undertime||0)+(rec.deductions.cashAdv||0)+(ps.sss||0)+(ps.pagibig||0);
+  var autoUt=built.autoUndertimeDed||0;var totalDed=(rec.deductions.late||0)+(rec.deductions.undertime||0)+autoUt+(rec.deductions.cashAdv||0)+(ps.sss||0)+(ps.pagibig||0);
   var netPay=built.grossEarnings-totalDed;
   var tabHtml=personnelList.map(function(u){return'<button onclick="window._paySelUid='+u.id+';renderPayroll()" style="padding:6px 14px;border-radius:6px;border:1px solid var(--bd);background:'+(u.id===window._paySelUid?'var(--ac)':'var(--bg)')+';color:'+(u.id===window._paySelUid?'#fff':'var(--tx)')+';cursor:pointer;margin:2px;font-size:.85rem">'+u.name+'</button>';}).join('');
   var pendingRecs=attend.filter(function(a){return a.status==='pending';});
@@ -2432,10 +2476,11 @@ function renderPayroll(){
   var daysOffSetting=ps.daysOff||[];
   var dowNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   var daysOffHtml='<div style="margin-top:10px"><label style="font-size:.8rem;color:var(--mu)">Day Off</label><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+dowNames.map(function(dn,i){var on=daysOffSetting.includes(i);return'<button onclick="toggleDayOff('+i+')" style="padding:3px 8px;border-radius:6px;border:1px solid var(--bd);font-size:.75rem;cursor:pointer;background:'+(on?'#ef4444':'var(--bg)')+';color:'+(on?'#fff':'var(--tx)')+'">'+dn+'</button>';}).join('')+'</div></div>';
-  el.innerHTML='<div style="max-width:760px;margin:0 auto">'+navHtml+pendHtml+'<div class="card" style="margin-bottom:10px"><h3 style="margin:0 0 8px">Payroll Manager</h3><div style="color:var(--mu);font-size:.8rem;margin-bottom:8px">Pay Period: '+ppLabel+'</div><div>'+tabHtml+'</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"><div class="card"><h4 style="margin:0 0 10px">Settings &mdash; '+selUser.name+'</h4><div class="fg"><label>Daily Rate (&#8369;)</label><input type="number" id="psDailyRate" value="'+ps.dailyRate+'" min="0" oninput="psSave();renderPayroll()"/></div><div class="fg"><label>SSS (&#8369;)</label><input type="number" id="psSss" value="'+(ps.sss||0)+'" min="0" oninput="psSave();renderPayroll()"/></div><div class="fg"><label>SSS Details</label><input id="psSssDetails" placeholder="e.g. EE share, Ref#..." value="'+(ps.sssDetails||'')+'" oninput="psSave()"/></div><div class="fg"><label>Pag-IBIG (&#8369;)</label><input type="number" id="psPagibig" value="'+(ps.pagibig||0)+'" min="0" oninput="psSave();renderPayroll()"/></div>'+daysOffHtml+'</div><div class="card"><h4 style="margin:0 0 10px">Deductions &mdash; '+selUser.name+'</h4><div class="fg"><label>Late (&#8369;)</label><input type="number" id="pdLate" value="'+(rec.deductions.late||0)+'" min="0" oninput="pdSave();renderPayroll()"/></div><div class="fg"><label>Undertime (&#8369;)</label><input type="number" id="pdUnder" value="'+(rec.deductions.undertime||0)+'" min="0" oninput="pdSave();renderPayroll()"/></div><div class="fg"><label>Cash Advance (&#8369;)</label><input type="number" id="pdCashAdv" value="'+(rec.deductions.cashAdv||0)+'" min="0" oninput="pdSave();renderPayroll()"/></div></div></div><div class="card" style="margin-bottom:12px"><h4 style="margin:0 0 8px">Attendance &mdash; '+selUser.name+'</h4><div class="tbl-wrap"><table><thead><tr><th>Day</th><th>Date</th><th>Status</th><th>Time In</th><th>Time Out</th><th>Earnings</th></tr></thead><tbody>'+built.rowsHtml+'</tbody><tfoot><tr style="background:#166534;color:#fff"><td colspan="5" style="text-align:right;font-weight:700">Gross</td><td style="font-weight:700">&#8369;'+built.grossEarnings.toLocaleString()+'</td></tr></tfoot></table></div></div><div class="card"><h4 style="margin:0 0 8px">Summary &mdash; '+selUser.name+'</h4><table style="width:100%"><tbody><tr><td>Gross</td><td style="text-align:right">&#8369;'+built.grossEarnings.toLocaleString()+'</td></tr><tr><td>SSS</td><td style="text-align:right">&#8369;'+(ps.sss||0).toLocaleString()+'</td></tr><tr><td>Pag-IBIG</td><td style="text-align:right">&#8369;'+(ps.pagibig||0).toLocaleString()+'</td></tr><tr><td>Late</td><td style="text-align:right">&#8369;'+(rec.deductions.late||0).toLocaleString()+'</td></tr><tr><td>Undertime</td><td style="text-align:right">&#8369;'+(rec.deductions.undertime||0).toLocaleString()+'</td></tr><tr><td>Cash Advance</td><td style="text-align:right">&#8369;'+(rec.deductions.cashAdv||0).toLocaleString()+'</td></tr></tbody><tfoot><tr style="background:var(--mu)"><td style="font-weight:700">Total Deductions</td><td style="text-align:right;font-weight:700">&#8369;'+totalDed.toLocaleString()+'</td></tr><tr style="background:#166534;color:#fff;font-size:1.05rem"><td style="font-weight:700">NET PAY</td><td style="text-align:right;font-weight:700">&#8369;'+netPay.toLocaleString()+'</td></tr></tfoot></table></div></div>';
+  el.innerHTML='<div style="max-width:760px;margin:0 auto">'+navHtml+pendHtml+'<div class="card" style="margin-bottom:10px"><h3 style="margin:0 0 8px">Payroll Manager</h3><div style="color:var(--mu);font-size:.8rem;margin-bottom:8px">Pay Period: '+ppLabel+'</div><div>'+tabHtml+'</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"><div class="card"><h4 style="margin:0 0 10px">Settings &mdash; '+selUser.name+'</h4><div class="fg"><label>Daily Rate (&#8369;)</label><input type="number" id="psDailyRate" value="'+ps.dailyRate+'" min="0" oninput="psSave();renderPayroll()"/></div><div class="fg"><label>SSS (&#8369;)</label><input type="number" id="psSss" value="'+(ps.sss||0)+'" min="0" oninput="psSave();renderPayroll()"/></div><div class="fg"><label>SSS Details</label><input id="psSssDetails" placeholder="e.g. EE share, Ref#..." value="'+(ps.sssDetails||'')+'" oninput="psSave()"/></div><div class="fg"><label>Pag-IBIG (&#8369;)</label><input type="number" id="psPagibig" value="'+(ps.pagibig||0)+'" min="0" oninput="psSave();renderPayroll()"/></div>'+daysOffHtml+'<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)"><button onclick="clearUserAttend('+selUser.id+')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:.8rem;width:100%">Clear Attendance</button></div></div><div class="card"><h4 style="margin:0 0 10px">Deductions &mdash; '+selUser.name+'</h4><div class="fg"><label>Late (&#8369;)</label><input type="number" id="pdLate" value="'+(rec.deductions.late||0)+'" min="0" oninput="pdSave();renderPayroll()"/></div><div class="fg"><label>Undertime (&#8369;)</label><input type="number" id="pdUnder" value="'+(rec.deductions.undertime||0)+'" min="0" oninput="pdSave();renderPayroll()"/></div><div class="fg"><label>Cash Advance (&#8369;)</label><input type="number" id="pdCashAdv" value="'+(rec.deductions.cashAdv||0)+'" min="0" oninput="pdSave();renderPayroll()"/></div></div></div><div class="card" style="margin-bottom:12px"><h4 style="margin:0 0 8px">Attendance &mdash; '+selUser.name+'</h4><div class="tbl-wrap"><table><thead><tr><th>Day</th><th>Date</th><th>Status</th><th>Time In</th><th>Time Out</th><th>Earnings</th></tr></thead><tbody>'+built.rowsHtml+'</tbody><tfoot><tr style="background:#166534;color:#fff"><td colspan="5" style="text-align:right;font-weight:700">Gross</td><td style="font-weight:700">&#8369;'+built.grossEarnings.toLocaleString()+'</td></tr></tfoot></table></div></div><div class="card"><h4 style="margin:0 0 8px">Summary &mdash; '+selUser.name+'</h4><table style="width:100%"><tbody><tr><td>Gross</td><td style="text-align:right">&#8369;'+built.grossEarnings.toLocaleString()+'</td></tr><tr><td>SSS</td><td style="text-align:right">&#8369;'+(ps.sss||0).toLocaleString()+'</td></tr><tr><td>Pag-IBIG</td><td style="text-align:right">&#8369;'+(ps.pagibig||0).toLocaleString()+'</td></tr><tr><td>Late</td><td style="text-align:right">&#8369;'+(rec.deductions.late||0).toLocaleString()+'</td></tr><tr><td>Undertime</td><td style="text-align:right">&#8369;'+(rec.deductions.undertime||0).toLocaleString()+'</td></tr><tr><td>Cash Advance</td><td style="text-align:right">&#8369;'+(rec.deductions.cashAdv||0).toLocaleString()+'</td></tr></tbody><tfoot><tr style="background:var(--mu)"><td style="font-weight:700">Total Deductions</td><td style="text-align:right;font-weight:700">&#8369;'+totalDed.toLocaleString()+'</td></tr><tr style="background:#166534;color:#fff;font-size:1.05rem"><td style="font-weight:700">NET PAY</td><td style="text-align:right;font-weight:700">&#8369;'+netPay.toLocaleString()+'</td></tr></tfoot></table></div></div>';
 }
 function shiftPayPeriod(dir){if(!window._payAnchor)window._payAnchor=new Date();window._payAnchor=new Date(window._payAnchor.getTime()+dir*6*86400000);renderPayroll();}
 function toggleDayOff(dow){var uid=window._paySelUid;if(!uid)return;var ps=getPaySetting(uid);if(!ps.daysOff)ps.daysOff=[];var i=ps.daysOff.indexOf(dow);if(i>=0)ps.daysOff.splice(i,1);else ps.daysOff.push(dow);savePaySetting(uid,ps);renderPayroll();}
+function clearUserAttend(uid){if(!confirm('Clear all attendance records for this user?'))return;attend=attend.filter(function(a){return a.uid!==uid;});localStorage.setItem('pos_attend',JSON.stringify(attend));if(window.fbSyncAttend)window.fbSyncAttend(attend);renderPayroll();}
 function psSave(){var uid=window._paySelUid;if(!uid)return;var ps=getPaySetting(uid);ps.dailyRate=parseFloat(document.getElementById('psDailyRate').value)||0;ps.sss=parseFloat(document.getElementById('psSss').value)||0;ps.sssDetails=document.getElementById('psSssDetails').value||'';ps.pagibig=parseFloat(document.getElementById('psPagibig').value)||0;savePaySetting(uid,ps);}
 function pdSave(){var pp=getPayPeriod();var uid=window._paySelUid;if(!uid)return;var prKey='u'+uid+'_'+pp.key;var rec=payrollRecords.find(function(r){return r.key===prKey;});if(!rec)return;rec.deductions.late=parseFloat(document.getElementById('pdLate').value)||0;rec.deductions.undertime=parseFloat(document.getElementById('pdUnder').value)||0;rec.deductions.cashAdv=parseFloat(document.getElementById('pdCashAdv').value)||0;sprec();}
 function renderAttend(){

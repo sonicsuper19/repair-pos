@@ -1305,6 +1305,8 @@ function login(){
         rpg();
       });
     }
+    // Merge Firebase logs on login
+    if(window.fbListenLogs&&!window._fbLogsMerged){window._fbLogsMerged=true;window.fbListenLogs(function(fbLogs){if(!Array.isArray(fbLogs)||fbLogs.length===0)return;var fbIds=new Set(fbLogs.map(function(l){return l.oid;}));logs=fbLogs.concat(logs.filter(function(l){return!fbIds.has(l.oid);}));logs.sort(function(a,b){return(b.oid||0)-(a.oid||0);});localStorage.setItem('pos_logs',JSON.stringify(logs));window._lvAll=logs;});}
     // attendance time-in
     attend.push({uid:u.id,name:u.name,type:'TIME IN',dt:new Date().toLocaleString('en-PH')});
     sa();
@@ -2320,6 +2322,7 @@ function renderDash(){
     },600);
   }
   document.getElementById('dashCnt').innerHTML=tabHtml+body;
+  if(dt==='lv'&&window._lvAll&&window._lvAll.length){setTimeout(lvFilter,0);}
 }
 function lvFilter(){
   var q=(document.getElementById('lvSearch')||{}).value||'';

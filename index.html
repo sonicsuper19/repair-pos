@@ -274,6 +274,7 @@ tr:last-child td{border-bottom:none}
     <div class="hb"><img src="icon-192.png" style="width:26px;height:26px;border-radius:50%;object-fit:cover"/> Queencess POS</div>
     <nav class="nt">
       <button class="on" onclick="sp('pos',this)">🛒 POS</button>
+      <button id="tPayroll" onclick="sp('payroll',this)" class="hid">💵 Payroll</button>
       <button id="tStocks"   onclick="sp('stocks',this)"  class="hid">📦 Stocks</button>
       <button id="tRestock"  onclick="sp('restock',this)" class="hid">🔄 Restock</button>
       <button id="tTracking" onclick="sp('tracking',this)"class="hid">📌 Tracking</button>
@@ -378,6 +379,14 @@ tr:last-child td{border-bottom:none}
     </div>
   </div>
 
+  <!-- PAYROLL -->
+  <div class="pg" id="pg-payroll">
+    <div class="card" style="max-width:600px;margin:40px auto;text-align:center;padding:40px 30px">
+      <div style="font-size:3rem;margin-bottom:12px">💵</div>
+      <h2 style="margin:0 0 8px">Payroll</h2>
+      <p style="color:var(--mu);font-size:.85rem">Coming soon. Payroll details will be added here.</p>
+    </div>
+  </div>
   <!-- STOCKS -->
   <div class="pg" id="pg-stocks"><div id="stocksCnt"></div></div>
 
@@ -449,8 +458,8 @@ tr:last-child td{border-bottom:none}
 // ═══════════════════════
 const DU=[
   {id:1,name:'QUEENIE', role:'MANAGER',pin:'112921'},
-  {id:2,name:'RONA',    role:'STAFF',  pin:'12345'},
-  {id:3,name:'AMETHYST',role:'STAFF',  pin:'12345'},
+  {id:2,name:'RONA',    role:'PERSONNEL',  pin:'12345'},
+  {id:3,name:'AMETHYST',role:'PERSONNEL',  pin:'12345'},
 ];
 // FULL CATALOG from triual.xlsx (PRODUCTS sheet) -- sku,name,cat,sub,price,cost,stock
 const RAW=[
@@ -1264,11 +1273,13 @@ function login(){
 }
 function applyRole(){
   const m=session.role==='MANAGER';
+  const per=session.role==='PERSONNEL';
   ['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings'].forEach(id=>{
     document.getElementById(id).classList.toggle('hid',!m);
   });
+  const tp=document.getElementById('tPayroll');
+  if(tp)tp.classList.toggle('hid',!(m||per));
 }
-function logout(){
   if(session){
     attend.push({uid:session.id,name:session.name,type:'TIME OUT',dt:new Date().toLocaleString('en-PH')});
     sa();
@@ -2454,7 +2465,7 @@ function renderUsers(){
       <h3 id="ufTtl">➕ Add New User</h3>
       <div class="fg"><label>Full Name</label><input id="uNm" placeholder="e.g. RONA"/></div>
       <div class="fg"><label>Role</label>
-        <select id="uRole"><option value="STAFF">STAFF</option><option value="MANAGER">MANAGER</option></select>
+        <select id="uRole"><option value="PERSONNEL">PERSONNEL</option><option value="MANAGER">MANAGER</option></select>
       </div>
       <div class="fg"><label>PIN (numbers only)</label>
         <input id="uPin" type="password" placeholder="e.g. 12345" maxlength="10" inputmode="numeric"/>
@@ -2463,7 +2474,7 @@ function renderUsers(){
         <input id="uPin2" type="password" placeholder="Re-enter PIN" maxlength="10" inputmode="numeric"/>
       </div>
       <div style="font-size:.7rem;color:var(--mu);margin-bottom:9px">
-        📌 Staff can only use POS tab. Manager has full access.
+        📌 Personnel: POS + Payroll. Manager: full access.
       </div>
       <input type="hidden" id="uEditId" value=""/>
       <button class="sbtn" onclick="saveUser()">💾 Save User</button>
@@ -2488,7 +2499,7 @@ function rut(){
       <div class="ua ${u.role==='MANAGER'?'mgr':''}" style="width:28px;height:28px;font-size:.75rem">${u.name[0]}</div>
       <b>${u.name}</b>
     </div></td>
-    <td><span class="bdg ${u.role==='MANAGER'?'bpur':'bsvc'}">${u.role}</span></td>
+    <td><span class="bdg ${u.role==='MANAGER'?'bpur':u.role==='PERSONNEL'?'bok':'bsvc'}">${u.role}</span></td>
     <td><span style="font-size:.72rem;color:var(--mu);letter-spacing:2px">••••••</span></td>
     <td style="white-space:nowrap">
       <button class="eb" onclick="editUser(${u.id})">✏️ Edit</button>
@@ -2536,7 +2547,7 @@ function delUser(id){
 }
 function cxUser(){
   ['uNm','uPin','uPin2'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-  const r=document.getElementById('uRole');if(r)r.value='STAFF';
+  const r=document.getElementById('uRole');if(r)r.value='PERSONNEL';
   document.getElementById('uEditId').value='';
   document.getElementById('ufTtl').textContent='➕ Add New User';
   document.getElementById('uCancelBtn').style.display='none';

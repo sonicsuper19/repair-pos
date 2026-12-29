@@ -274,7 +274,6 @@ tr:last-child td{border-bottom:none}
     <div class="hb"><img src="icon-192.png" style="width:26px;height:26px;border-radius:50%;object-fit:cover"/> Queencess POS</div>
     <nav class="nt">
       <button class="on" onclick="sp('pos',this)">🛒 POS</button>
-      <button id="tPayroll" onclick="sp('payroll',this)" class="hid">💵 Payroll</button>
       <button id="tStocks"   onclick="sp('stocks',this)"  class="hid">📦 Stocks</button>
       <button id="tRestock"  onclick="sp('restock',this)" class="hid">🔄 Restock</button>
       <button id="tTracking" onclick="sp('tracking',this)"class="hid">📌 Tracking</button>
@@ -379,14 +378,6 @@ tr:last-child td{border-bottom:none}
     </div>
   </div>
 
-  <!-- PAYROLL -->
-  <div class="pg" id="pg-payroll">
-    <div class="card" style="max-width:600px;margin:40px auto;text-align:center;padding:40px 30px">
-      <div style="font-size:3rem;margin-bottom:12px">💵</div>
-      <h2 style="margin:0 0 8px">Payroll</h2>
-      <p style="color:var(--mu);font-size:.85rem">Coming soon. Payroll details will be added here.</p>
-    </div>
-  </div>
   <!-- STOCKS -->
   <div class="pg" id="pg-stocks"><div id="stocksCnt"></div></div>
 
@@ -1273,13 +1264,11 @@ function login(){
 }
 function applyRole(){
   const m=session.role==='MANAGER';
-  const per=session.role==='PERSONNEL';
   ['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings'].forEach(id=>{
     document.getElementById(id).classList.toggle('hid',!m);
   });
-  const tp=document.getElementById('tPayroll');
-  if(tp)tp.classList.toggle('hid',!(m||per));
 }
+function logout(){
   if(session){
     attend.push({uid:session.id,name:session.name,type:'TIME OUT',dt:new Date().toLocaleString('en-PH')});
     sa();
@@ -2499,7 +2488,7 @@ function rut(){
       <div class="ua ${u.role==='MANAGER'?'mgr':''}" style="width:28px;height:28px;font-size:.75rem">${u.name[0]}</div>
       <b>${u.name}</b>
     </div></td>
-    <td><span class="bdg ${u.role==='MANAGER'?'bpur':u.role==='PERSONNEL'?'bok':'bsvc'}">${u.role}</span></td>
+    <td><span class="bdg ${u.role==='MANAGER'?'bpur':'bsvc'}">${u.role}</span></td>
     <td><span style="font-size:.72rem;color:var(--mu);letter-spacing:2px">••••••</span></td>
     <td style="white-space:nowrap">
       <button class="eb" onclick="editUser(${u.id})">✏️ Edit</button>

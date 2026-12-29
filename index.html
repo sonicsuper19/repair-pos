@@ -2273,7 +2273,8 @@ function renderLogs(filter){
         <div class="lea">₱${l.total.toLocaleString()}</div>
       </div>`).join('');
 }
-function clrLogs(){if(!confirm('Clear all transaction history?'))return;logs=[];sl();renderLogs(curLogFilter)}
+function clrLogs(){if(!confirm('Clear ALL transaction logs? This cannot be undone.'))return;logs=[];localStorage.setItem('pos_logs','[]');localStorage.removeItem('pos_pending');window._lvAll=[];if(window.fbSyncLogs)window.fbSyncLogs([]);renderLogs(curLogFilter);}
+function exportLogsCSV(){if(!logs.length){alert('No logs to export.');return;}var hdr='Order#,Date,Customer,Cashier,Payment,Type,Items,Total,Profit';var rows=logs.map(function(l){var types=(l.types||[]).join('/');var items=(l.items||'').replace(/,/g,';');var cust=(l.customer||'Walk-in').replace(/,/g,' ');return[l.oid||'',l.date||'',cust,l.user||'',l.payment||'',types,items,l.total||0,l.profit||0].join(',');});var csv=hdr+'\n'+rows.join('\n');var blob=new Blob([csv],{type:'text/csv'});var url=URL.createObjectURL(blob);var a=document.createElement('a');var now=new Date();a.href=url;a.download='Queencess_Logs_'+now.getFullYear()+'_'+(now.getMonth()+1)+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);}
 
 // ═══════════════════════
 // DASHBOARD
@@ -2310,7 +2311,8 @@ function renderDash(){
       +'<div class="top-grid">'
       +'<div class="card"><h3>Top Selling Products</h3>'+(top.length===0?'<p style="color:var(--mu);font-size:.8rem">No sales yet.</p>':'<table><thead><tr><th>Rank</th><th>Product</th><th>Qty</th></tr></thead><tbody>'+tr+'</tbody></table>')+'</div>'
       +'<div class="card"><h3>Low / Out of Stock</h3>'+(ls.length===0&&os.length===0?'<p style="color:var(--a);font-size:.8rem">All stocks OK!</p>':'<table><thead><tr><th>SKU</th><th>Product</th><th>Stock</th></tr></thead><tbody>'+lor+'</tbody></table>')+'</div>'
-      +'</div>';
+      +'</div>'
+      +'<div class="card" style="margin-top:14px;border:1px solid rgba(239,68,68,.3)"><h3 style="color:#ef4444">Monthly Reset</h3><p style="font-size:.8rem;color:var(--mu);margin-bottom:12px">Export logs as CSV first, then clear.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="sbtn" onclick="exportLogsCSV()">Download CSV (Excel)</button><button class="xbtn" onclick="clrLogs()">Clear All Logs</button></div></div>';
     if(window.fbListenLogs){setTimeout(function(){window.fbListenLogs(function(d){if(!Array.isArray(d))return;logs=d;localStorage.setItem('pos_logs',JSON.stringify(d));renderDash();});},600);}
   } else if(dt==='lv'){
     body='<div class="card"><h3>Live Monitor</h3>'

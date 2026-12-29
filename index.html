@@ -1198,7 +1198,7 @@ users.forEach(u=>{if(u.role==='STAFF')u.role='PERSONNEL';});
 if(!users.find(u=>u.name==='QUEENIE')){users.unshift({id:1,name:'QUEENIE',role:'MANAGER',pin:'112921'});}
 sv();
 const sp2 =()=>{localStorage.setItem('pos_prods',JSON.stringify(products));if(window.fbSyncProducts)window.fbSyncProducts(products);};
-const sl  =()=>{localStorage.setItem('pos_logs',JSON.stringify(logs));if(window.fbSyncLogs)window.fbSyncLogs(logs);};
+const sl  =()=>{localStorage.setItem('pos_logs',JSON.stringify(logs));if(navigator.onLine&&window.fbSyncLogs){window.fbSyncLogs(logs);}else if(!navigator.onLine){var pq=JSON.parse(localStorage.getItem('pos_pending')||'[]');var pIds=new Set(pq.map(function(l){return l.oid;}));logs.forEach(function(l){if(!pIds.has(l.oid))pq.push(l);});localStorage.setItem('pos_pending',JSON.stringify(pq));}};
 const sr2 =()=>{localStorage.setItem('pos_restock',JSON.stringify(restocks));if(window.fbSyncRestocks)window.fbSyncRestocks(restocks);};
 const st2 =()=>{localStorage.setItem('pos_track',JSON.stringify(tracking));if(window.fbSyncTracking)window.fbSyncTracking(tracking);};
 const sa  =()=>{localStorage.setItem('pos_attend',JSON.stringify(attend));if(window.fbSyncAttend)window.fbSyncAttend(attend);};
@@ -2725,15 +2725,33 @@ if ('serviceWorker' in navigator) {
 }
 
 // Online / Offline indicator
-function updateNetPill() {
-  const pill = document.getElementById('netPill');
-  if (!pill) return;
-  if (navigator.onLine) {
-    pill.textContent = '🟢 Online';
-    pill.style.background = 'rgba(16,185,129,.35)';
-  } else {
-    pill.textContent = '🔴 Offline';
-    pill.style.background = 'rgba(239,68,68,.35)';
+function syncPending(){
+  if(!navigator.onLine||!window.fbListenLogs||!window.fbSyncLogs)return;
+  var pq=JSON.parse(localStorage.getItem('pos_pending')||'[]');
+  if(!pq.length)return;
+  window.fbListenLogs(function(fbLogs){
+    if(!Array.isArray(fbLogs))fbLogs=[];
+    var fbIds=new Set(fbLogs.map(function(l){return l.oid;}));
+    var newOnes=pq.filter(function(l){return!fbIds.has(l.oid);});
+    if(!newOnes.length){localStorage.removeItem('pos_pending');return;}
+    var merged=fbLogs.concat(newOnes);
+    merged.sort(function(a,b){return(b.oid||0)-(a.oid||0);});
+    logs=merged;
+    localStorage.setItem('pos_logs',JSON.stringify(logs));
+    localStorage.removeItem('pos_pending');
+    window.fbSyncLogs(logs);
+  });
+}
+function updateNetPill(){
+  const pill=document.getElementById('netPill');
+  if(!pill)return;
+  if(navigator.onLine){
+    pill.textContent='Online';
+    pill.style.background='rgba(16,185,129,.35)';
+    setTimeout(syncPending,1500);
+  }else{
+    pill.textContent='Offline';
+    pill.style.background='rgba(239,68,68,.35)';
   }
 }
 

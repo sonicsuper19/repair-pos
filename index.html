@@ -1158,6 +1158,10 @@ let branches  = JSON.parse(localStorage.getItem('pos_brnch')   ||'null')||[...BR
 let subcats   = JSON.parse(localStorage.getItem('pos_subs')    ||'null')||[...DSUBS];
 
 const sv  =()=>localStorage.setItem('pos_users',  JSON.stringify(users));
+// Migrate STAFF→PERSONNEL on load
+users.forEach(u=>{if(u.role==='STAFF')u.role='PERSONNEL';});
+if(!users.find(u=>u.name==='QUEENIE')){users.unshift({id:1,name:'QUEENIE',role:'MANAGER',pin:'112921'});}
+sv();
 const sp2 =()=>localStorage.setItem('pos_prods',  JSON.stringify(products));
 const sl  =()=>localStorage.setItem('pos_logs',   JSON.stringify(logs));
 const sr2 =()=>localStorage.setItem('pos_restock',JSON.stringify(restocks));

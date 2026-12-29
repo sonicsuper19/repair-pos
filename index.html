@@ -274,6 +274,7 @@ tr:last-child td{border-bottom:none}
     <div class="hb"><img src="icon-192.png" style="width:26px;height:26px;border-radius:50%;object-fit:cover"/> Queencess POS</div>
     <nav class="nt">
       <button class="on" onclick="sp('pos',this)">🛒 POS</button>
+      <button id="tPayroll" onclick="sp('payroll',this)" class="hid">💵 Payroll</button>
       <button id="tStocks"   onclick="sp('stocks',this)"  class="hid">📦 Stocks</button>
       <button id="tRestock"  onclick="sp('restock',this)" class="hid">🔄 Restock</button>
       <button id="tTracking" onclick="sp('tracking',this)"class="hid">📌 Tracking</button>
@@ -379,6 +380,14 @@ tr:last-child td{border-bottom:none}
   </div>
 
   <!-- STOCKS -->
+  <!-- PAYROLL -->
+  <div class="pg" id="pg-payroll">
+    <div class="card" style="max-width:600px;margin:40px auto;text-align:center;padding:40px 30px">
+      <div style="font-size:3rem;margin-bottom:12px">💵</div>
+      <h2 style="margin:0 0 8px">Payroll</h2>
+      <p style="color:var(--mu);font-size:.85rem">Coming soon. Payroll details will be added here.</p>
+    </div>
+  </div>
   <div class="pg" id="pg-stocks"><div id="stocksCnt"></div></div>
 
   <!-- RESTOCK -->
@@ -1268,9 +1277,12 @@ function login(){
 }
 function applyRole(){
   const m=session.role==='MANAGER';
+  const per=session.role==='PERSONNEL';
   ['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings'].forEach(id=>{
     document.getElementById(id).classList.toggle('hid',!m);
   });
+  const tp=document.getElementById('tPayroll');
+  if(tp)tp.classList.toggle('hid',!(m||per));
 }
 function logout(){
   if(session){

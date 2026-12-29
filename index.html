@@ -2298,7 +2298,7 @@ function renderDash(){
     var top=Object.entries(ss).sort(function(a,b){return b[1]-a[1];}).slice(0,10).map(function(kv){var p=products.find(function(x){return x.sku===parseInt(kv[0]);});return{name:p?p.name:'SKU '+kv[0],qty:kv[1]};});
     var lor=[...os,...ls].map(function(p){return '<tr><td style="font-size:.65rem;color:var(--mu)">'+p.sku+'</td><td>'+(p.icon||'')+' '+p.name+'</td><td>'+(p.stock===0?'<span class="bdg bzer">OUT</span>':'<span class="bdg blow">'+p.stock+'</span>')+'</td></tr>';}).join('');
     var tr=top.map(function(p,i){return '<tr><td><span class="bdg '+(i<3?'bok':'bzer')+'">#'+(i+1)+'</span></td><td><b>'+p.name+'</b></td><td><b>'+p.qty+'</b></td></tr>';}).join('');
-    body='<div class="dash-grid">'
+    body='<div class="card" style="margin-bottom:12px;padding:10px 16px;border:1px solid rgba(239,68,68,.3);display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><span style="font-weight:700;color:#ef4444;font-size:.85rem;">Monthly Reset</span><button class="sbtn" style="padding:5px 14px;font-size:.8rem" onclick="exportLogsCSV()">Download CSV</button><button class="xbtn" style="padding:5px 14px;font-size:.8rem" onclick="clrLogs()">Clear Logs</button></div>'
       +'<div class="dkpi a"><div class="dk-l">Total Sales</div><div class="dk-v">P'+ts.toLocaleString()+'</div></div>'
       +'<div class="dkpi pu"><div class="dk-l">Total Profit</div><div class="dk-v">P'+tp.toLocaleString()+'</div></div>'
       +'<div class="dkpi"><div class="dk-l">Orders</div><div class="dk-v">'+to2+'</div></div>'
@@ -2311,8 +2311,7 @@ function renderDash(){
       +'<div class="top-grid">'
       +'<div class="card"><h3>Top Selling Products</h3>'+(top.length===0?'<p style="color:var(--mu);font-size:.8rem">No sales yet.</p>':'<table><thead><tr><th>Rank</th><th>Product</th><th>Qty</th></tr></thead><tbody>'+tr+'</tbody></table>')+'</div>'
       +'<div class="card"><h3>Low / Out of Stock</h3>'+(ls.length===0&&os.length===0?'<p style="color:var(--a);font-size:.8rem">All stocks OK!</p>':'<table><thead><tr><th>SKU</th><th>Product</th><th>Stock</th></tr></thead><tbody>'+lor+'</tbody></table>')+'</div>'
-      +'</div>'
-      +'<div class="card" style="margin-top:14px;border:1px solid rgba(239,68,68,.3)"><h3 style="color:#ef4444">Monthly Reset</h3><p style="font-size:.8rem;color:var(--mu);margin-bottom:12px">Export logs as CSV first, then clear.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="sbtn" onclick="exportLogsCSV()">Download CSV (Excel)</button><button class="xbtn" onclick="clrLogs()">Clear All Logs</button></div></div>';
+      +'</div>'';
     if(window.fbListenLogs){setTimeout(function(){window.fbListenLogs(function(d){if(!Array.isArray(d))return;logs=d;localStorage.setItem('pos_logs',JSON.stringify(d));renderDash();});},600);}
   } else if(dt==='lv'){
     body='<div class="card"><h3>Live Monitor</h3>'

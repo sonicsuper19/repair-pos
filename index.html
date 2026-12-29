@@ -1282,7 +1282,7 @@ function applyRole(){
     document.getElementById(id).classList.toggle('hid',!m);
   });
   const tp=document.getElementById('tPayroll');
-  if(tp)tp.classList.toggle('hid',!(m||per));
+  if(tp){tp.classList.remove('hid');tp.style.display=(m||per)?'':'none';}
 }
 function logout(){
   if(session){

@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1313,7 +1313,7 @@ function login(){
     document.getElementById('hu').textContent=u.name+' ('+u.role+')';
     applyRole();
     rct();rpg();
-    if(session.role==='PERSONNEL'){var tpb=document.getElementById('tPayroll');sp('payroll',tpb);}
+    if(session.role==='PERSONNEL'){window._payAnchor=new Date();var tpb=document.getElementById('tPayroll');sp('payroll',tpb);}
     if(session.role==='CASHIER'){var tpb2=document.getElementById('tPos');sp('pos',tpb2);}
     // Sync users from Firebase (shared across all devices, manager-created only)
     if(window.fbListenUsers&&!window._fbUsersMerged){window._fbUsersMerged=true;window.fbListenUsers(function(fbUsers){if(!Array.isArray(fbUsers)||fbUsers.length===0)return;users=fbUsers;if(!users.find(function(u){return u.name==='QUEENIE';})){users.unshift({id:1,name:'QUEENIE',role:'MANAGER',pin:'112921'});}localStorage.setItem('pos_users',JSON.stringify(users));ruck();});}
@@ -1359,7 +1359,7 @@ function logout(){
   if(session){
     // Time Out is handled by TIME OUT button
   }
-  session=null;selUid=null;pinBuf='';upd();
+  session=null;selUid=null;pinBuf='';upd();var pc=document.getElementById('payrollCnt');if(pc)pc.innerHTML='';
   document.getElementById('lerr').textContent='';
   document.getElementById('appShell').classList.remove('on');
   document.getElementById('loginScreen').style.display='flex';

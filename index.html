@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1312,7 +1312,7 @@ function login(){
     document.getElementById('appShell').classList.add('on');
     document.getElementById('hu').textContent=u.name+' ('+u.role+')';
     applyRole();
-    window._payAnchor=new Date();var pc=document.getElementById('payrollCnt');if(pc)pc.innerHTML='';
+    window._payAnchor=new Date();window._paySelUid=null;var pc=document.getElementById('payrollCnt');if(pc)pc.innerHTML='';
     rct();rpg();
     if(session.role==='PERSONNEL'){var tpb=document.getElementById('tPayroll');sp('payroll',tpb);}
     if(session.role==='CASHIER'){var tpb2=document.getElementById('tPos');sp('pos',tpb2);}
@@ -1361,7 +1361,7 @@ function logout(){
   if(session){
     // Time Out is handled by TIME OUT button
   }
-  session=null;selUid=null;pinBuf='';upd();var pc=document.getElementById('payrollCnt');if(pc)pc.innerHTML='';
+  session=null;selUid=null;pinBuf='';upd();window._paySelUid=null;var pc=document.getElementById('payrollCnt');if(pc)pc.innerHTML='';
   document.getElementById('lerr').textContent='';
   document.getElementById('appShell').classList.remove('on');
   document.getElementById('loginScreen').style.display='flex';

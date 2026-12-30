@@ -1279,9 +1279,16 @@ let curLogFilter='all';
 // LOGIN
 // ═══════════════════════
 function ruck(){
-  document.getElementById('userCards').innerHTML=users.map(u=>`
-    <div class="uc ${selUid===u.id?'sel':''}" onclick="su(${u.id})">
-      <div class="ua ${u.role==='MANAGER'?'mgr':''}">${u.name[0]}</div>
+  var uc=document.getElementById('userCards');
+  if(!uc){console.error('userCards element missing');return;}
+  console.log('ruck called, users.length='+users.length, users.map(function(u){return u.name;}));
+  if(!users||users.length===0){
+    uc.innerHTML='<div style="color:red;font-size:.75rem;padding:4px">users empty! DU='+JSON.stringify(DU)+'</div>';
+    return;
+  }
+  uc.innerHTML=users.map(u=>`
+    <div class="uc ${selUid===u.id?'sel':''" onclick="su(${u.id})">
+      <div class="ua ${u.role==='MANAGER'?'mgr':''">${u.name[0]}</div>
       <div><div class="un">${u.name}</div><div class="ur">${u.role}</div></div>
     </div>`).join('');
 }

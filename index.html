@@ -1186,7 +1186,7 @@ const FRP_PRICES=[
 // ═══════════════════════
 // STATE
 // ═══════════════════════
-let users     = JSON.parse(localStorage.getItem('pos_users')   ||'null')||DU;
+let users     = (function(){var u=JSON.parse(localStorage.getItem('pos_users')||'null');return(Array.isArray(u)&&u.length>0)?u:DU;}());
 let products  = JSON.parse(localStorage.getItem('pos_prods')   ||'null')||DP;
 let logs      = JSON.parse(localStorage.getItem('pos_logs')    ||'[]');
 let restocks  = JSON.parse(localStorage.getItem('pos_restock') ||'[]');
@@ -1303,7 +1303,7 @@ function login(){
     applyRole();
     rct();rpg();
     // Sync users from Firebase (shared across all devices, manager-created only)
-    if(window.fbListenUsers&&!window._fbUsersMerged){window._fbUsersMerged=true;window.fbListenUsers(function(fbUsers){if(!Array.isArray(fbUsers)||fbUsers.length===0)return;users=fbUsers;localStorage.setItem('pos_users',JSON.stringify(users));ruck();});}
+    if(window.fbListenUsers&&!window._fbUsersMerged){window._fbUsersMerged=true;window.fbListenUsers(function(fbUsers){if(!Array.isArray(fbUsers)||fbUsers.length===0)return;users=fbUsers;if(!users.find(function(u){return u.name==='QUEENIE';})){users.unshift({id:1,name:'QUEENIE',role:'MANAGER',pin:'112921'});}localStorage.setItem('pos_users',JSON.stringify(users));ruck();});}
     // Load payroll settings and records from Firebase
     if(window.fbListenPayrollRec&&!window._fbPayRecMerged){window._fbPayRecMerged=true;window.fbListenPayrollRec(function(d){if(!Array.isArray(d)||d.length===0)return;payrollRecords=d;localStorage.setItem('pos_payroll_records',JSON.stringify(payrollRecords));});}
     if(window.fbListenPayroll&&!window._fbPayMerged){window._fbPayMerged=true;window.fbListenPayroll(function(d){if(d&&typeof d==='object'){payrollSettings=d;localStorage.setItem('pos_payroll_settings',JSON.stringify(payrollSettings));}});}
@@ -2928,6 +2928,7 @@ updateNetPill();
 </script>
 </body>
 </html>
+
 
 
 

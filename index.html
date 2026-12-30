@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -31,7 +31,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .uc{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:9px;border:2px solid var(--bo);cursor:pointer;transition:all .15s;background:var(--bg)}
 .uc:hover,.uc.sel{border-color:var(--p);background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.13)}
 .ua{width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.88rem;flex-shrink:0}
-.ua.mgr{background:var(--pu)}
+.ua.mgr{background:var(--pu)}.ua.cas{background:#f97316}
 .un{font-weight:700;font-size:.88rem}.ur{font-size:.7rem;color:var(--mu)}
 .pdots{display:flex;gap:9px;justify-content:center;margin-bottom:12px}
 .pd{width:13px;height:13px;border-radius:50%;background:var(--bo);transition:background .15s}
@@ -1290,7 +1290,7 @@ let curLogFilter='all';
 function ruck(){
   document.getElementById('userCards').innerHTML=users.map(u=>`
     <div class="uc ${selUid===u.id?'sel':''}" onclick="su(${u.id})">
-      <div class="ua ${u.role==='MANAGER'?'mgr':''}">${u.name[0]}</div>
+      <div class="ua ${u.role==='MANAGER'?'mgr':u.role==='CASHIER'?'cas':''}">${u.name[0]}</div>
       <div><div class="un">${u.name}</div><div class="ur">${u.role}</div></div>
     </div>`).join('');
 }
@@ -1348,6 +1348,8 @@ function applyRole(){
   });
   const tp=document.getElementById('tPayroll');
   if(tp){if(m||per){tp.classList.remove('hid');tp.style.display='';}else{tp.classList.add('hid');tp.style.display='none';}}
+  const cas=session.role==='CASHIER';
+  if(cas){['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings','tPayroll'].forEach(id=>{var el=document.getElementById(id);if(el){el.classList.add('hid');el.style.display='none';}});}
   var pill=document.getElementById('timePill');if(pill)pill.style.display=per?'inline-flex':'none';
   if(per)updateTimePillBtn();
 }
@@ -2674,7 +2676,7 @@ function renderUsers(){
       <h3 id="ufTtl">➕ Add New User</h3>
       <div class="fg"><label>Full Name</label><input id="uNm" placeholder="e.g. RONA"/></div>
       <div class="fg"><label>Role</label>
-        <select id="uRole"><option value="PERSONNEL">PERSONNEL</option><option value="MANAGER">MANAGER</option></select>
+        <select id="uRole"><option value="PERSONNEL">PERSONNEL</option><option value="CASHIER">CASHIER</option><option value="MANAGER">MANAGER</option></select>
       </div>
       <div class="fg"><label>PIN (numbers only)</label>
         <input id="uPin" type="password" placeholder="e.g. 12345" maxlength="10" inputmode="numeric"/>

@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -284,7 +284,7 @@ tr:last-child td{border-bottom:none}
   <header>
     <div class="hb"><img src="icon-192.png" style="width:26px;height:26px;border-radius:50%;object-fit:cover"/> Queencess POS</div>
     <nav class="nt">
-      <button class="on" onclick="sp('pos',this)">🛒 POS</button>
+      <button id="tPos" class="on" onclick="sp('pos',this)">🛒 POS</button>
       <button id="tStocks"   onclick="sp('stocks',this)"  class="hid">📦 Stocks</button>
       <button id="tRestock"  onclick="sp('restock',this)" class="hid">🔄 Restock</button>
       <button id="tTracking" onclick="sp('tracking',this)"class="hid">📌 Tracking</button>
@@ -1350,7 +1350,7 @@ function applyRole(){
   if(tp){if(m||per){tp.classList.remove('hid');tp.style.display='';}else{tp.classList.add('hid');tp.style.display='none';}}
   const cas=session.role==='CASHIER';
   if(cas){['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings','tPayroll'].forEach(id=>{var el=document.getElementById(id);if(el){el.classList.add('hid');el.style.display='none';}});}
-  var pill=document.getElementById('timePill');if(pill)pill.style.display=per?'inline-flex':'none';
+  var pill=document.getElementById('timePill');if(pill)pill.style.display=per?'inline-flex':'none';  var tp2=document.getElementById('tPos');if(tp2)tp2.style.display=(per)?'none':'';
   if(per)updateTimePillBtn();
 }
 function logout(){
@@ -1369,7 +1369,7 @@ function logout(){
 // ═══════════════════════
 function sp(id,btn){
   if(!session)return;
-  if(session.role!=='MANAGER'&&id!=='pos'&&!(session.role==='PERSONNEL'&&id==='payroll'))return;
+  if(session.role!=='MANAGER'&&!(session.role==='PERSONNEL'&&id==='payroll')&&!(session.role==='CASHIER'&&id==='pos'))return;
   document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.nt button').forEach(b=>b.classList.remove('on'));
   document.getElementById('pg-'+id).classList.add('on');

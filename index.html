@@ -1201,9 +1201,11 @@ let subcats   = JSON.parse(localStorage.getItem('pos_subs')    ||'null')||[...DS
 
 const sv  =()=>{localStorage.setItem('pos_users',JSON.stringify(users));if(window.fbSyncUsers)window.fbSyncUsers(users);};
 // Migrate STAFF→PERSONNEL on load
+try{
 users.forEach(u=>{if(u.role==='STAFF')u.role='PERSONNEL';});
 if(!users.find(u=>u.name==='QUEENIE')){users.unshift({id:1,name:'QUEENIE',role:'MANAGER',pin:'112921'});}
 sv();
+}catch(migErr){console.error('Migration error:',migErr);}
 const sp2 =()=>{localStorage.setItem('pos_prods',JSON.stringify(products));if(window.fbSyncProducts)window.fbSyncProducts(products);};
 const sl  =()=>{localStorage.setItem('pos_logs',JSON.stringify(logs));if(navigator.onLine&&window.fbSyncLogs){window.fbSyncLogs(logs);}else if(!navigator.onLine){var pq=JSON.parse(localStorage.getItem('pos_pending')||'[]');var pIds=new Set(pq.map(function(l){return l.oid;}));logs.forEach(function(l){if(!pIds.has(l.oid))pq.push(l);});localStorage.setItem('pos_pending',JSON.stringify(pq));}};
 const sr2 =()=>{localStorage.setItem('pos_restock',JSON.stringify(restocks));if(window.fbSyncRestocks)window.fbSyncRestocks(restocks);};
@@ -2918,9 +2920,13 @@ function adjQty(d){
 
 // SHOW LOGIN SCREEN ON LOAD
 (function(){
-  document.getElementById('loginScreen').style.display='flex';
-  document.getElementById('appShell').classList.remove('on');
-  ruck();
+  try{
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('appShell').classList.remove('on');
+    ruck();
+  }catch(e){
+    document.getElementById('userCards').innerHTML='<div style="color:red;font-size:.8rem;padding:8px">ERROR: '+e.message+'<br>'+e.stack+'</div>';
+  }
 })();
 window.addEventListener('online',  updateNetPill);
 window.addEventListener('offline', updateNetPill);
@@ -2928,6 +2934,7 @@ updateNetPill();
 </script>
 </body>
 </html>
+
 
 
 

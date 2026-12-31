@@ -351,7 +351,7 @@ tr:last-child td{border-bottom:none}
             <button class="pbtn"    id="pGCash"   onclick="spay('GCash')">📱 GCash</button>
             <button class="pbtn"    id="pPayMaya" onclick="spay('PayMaya')">💳 PayMaya</button>
           </div>
-          <button class="cbtn" id="cbtn" onclick="charge()" disabled>Charge ₱0</button>
+          <div id="rcvRow" style="display:none;margin:6px 0 4px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><label style="font-size:.8rem;font-weight:600">Received ₱</label><input id="rcvAmt" type="number" min="0" placeholder="0" oninput="calcChange()" style="flex:1;padding:4px 7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:.88rem"/></div><div style="display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;margin-bottom:4px"><span>Change:</span><span id="chgAmt" style="color:var(--p)">₱0</span></div></div><button class="cbtn" id="cbtn" onclick="charge()" disabled>Charge ₱0</button>
         </div>
       </div>
     </div>
@@ -385,7 +385,7 @@ tr:last-child td{border-bottom:none}
           <button class="pbtn"    id="omGCash"   onclick="spay('GCash')">📱 GCash</button>
           <button class="pbtn"    id="omPayMaya" onclick="spay('PayMaya')">💳 PayMaya</button>
         </div>
-        <button class="cbtn" id="omCbtn" onclick="charge()" disabled style="margin-top:8px">Charge ₱0</button>
+        <button div id="omRcvRow" style="display:none;margin:6px 0 4px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><label style="font-size:.8rem;font-weight:600">Received ₱</label><input id="omRcvAmt" type="number" min="0" placeholder="0" oninput="calcChange()" style="flex:1;padding:4px 7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:.88rem"/></div><div style="display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;margin-bottom:4px"><span>Change:</span><span id="omChgAmt" style="color:var(--p)">₱0</span></div></div><button class="cbtn" id="omCbtn" onclick="charge()" disabled style="margin-top:8px">Charge ₱0</button>
       </div>
     </div>
   </div>
@@ -1755,6 +1755,7 @@ function spay(m){
   });
   ro();_syncOcBadge();
 }
+function calcChange(){var total=order.reduce(function(s,i){return s+(i.price*i.qty);},0);var rcv=parseFloat((document.getElementById("rcvAmt")||document.getElementById("omRcvAmt")||{}).value)||0;var omrcv=parseFloat((document.getElementById("omRcvAmt")||{}).value)||0;rcv=Math.max(rcv,omrcv);var chg=rcv>=total?rcv-total:0;var cs=document.getElementById("chgAmt");if(cs)cs.textContent="₱"+chg.toLocaleString();var ocs=document.getElementById("omChgAmt");if(ocs)ocs.textContent="₱"+chg.toLocaleString();}
 function charge(){
   if(!order.length)return;
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);
@@ -1788,7 +1789,7 @@ function charge(){
     items:order.map(i=>`${i.name}[${tl[i.txnType]}]×${i.qty}`).join(', '),
     entries:JSON.parse(JSON.stringify(order))});
   sl();
-  document.getElementById('rcMod').style.display='flex';
+  if(selPay==='Cash'&&session&&session.role==='CASHIER'){var _rcv=parseFloat((document.getElementById('rcvAmt')||{}).value||0)||parseFloat((document.getElementById('omRcvAmt')||{}).value||0)||0;var _chg=_rcv>total?_rcv-total:0;if(_chg>0&&cashDrawer.total>=0){cashDrawer.total=Math.max(0,cashDrawer.total-_chg);var _cpa=document.getElementById('cdPillAmt');if(_cpa)_cpa.textContent=cashDrawer.total.toLocaleString();var _saved=JSON.parse(localStorage.getItem('pos_cd_'+session.id)||'null');if(_saved){_saved.total=cashDrawer.total;localStorage.setItem('pos_cd_'+session.id,JSON.stringify(_saved));}}var _ra=document.getElementById('rcvAmt');if(_ra)_ra.value='';var _ora=document.getElementById('omRcvAmt');if(_ora)_ora.value='';var _rr=document.getElementById('rcvRow');if(_rr)_rr.style.display='none';var _orr=document.getElementById('omRcvRow');if(_orr)_orr.style.display='none';}document.getElementById('rcMod').style.display='flex';
 }
 function newOrder(){document.getElementById('rcMod').style.display='none';clrOrder()}
 

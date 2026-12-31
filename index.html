@@ -1564,6 +1564,7 @@ function ro(){
   document.getElementById('tots').style.display='block';
   document.getElementById('cbtn').disabled=false;
   document.getElementById('cbtn').textContent=`Charge ₱${total.toLocaleString()} — ${selPay}`;
+  calcChange();
 }
 function clrOrder(){
   order=[];selSku=null;selTxn=null;

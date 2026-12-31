@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1221,7 +1221,7 @@ const sr2 =()=>{localStorage.setItem('pos_restock',JSON.stringify(restocks));if(
 const st2 =()=>{localStorage.setItem('pos_track',JSON.stringify(tracking));if(window.fbSyncTracking)window.fbSyncTracking(tracking);};
 const sa  =()=>{localStorage.setItem('pos_attend',JSON.stringify(attend));if(window.fbSyncAttend)window.fbSyncAttend(attend);};
 const spr =()=>{localStorage.setItem('pos_payroll_settings',JSON.stringify(payrollSettings));if(window.fbSyncPayroll)window.fbSyncPayroll(payrollSettings);};
-const function addConfirmBtns(rowsHtml,confirmedUt,uid){
+function addConfirmBtns(rowsHtml,confirmedUt,uid){
   return rowsHtml.replace(/<tr data-dk='([^']+)'>(.*?)<\/tr>/g,function(m,dk,inner){
     if(inner.indexOf('Undertime')<0)return m;
     var conf=confirmedUt&&confirmedUt[dk];

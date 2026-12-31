@@ -1545,6 +1545,7 @@ function ro(){
     document.getElementById('tots').style.display='none';
     document.getElementById('cbtn').disabled=true;
     document.getElementById('cbtn').textContent='Charge ₱0';
+    var _rr=document.getElementById('rcvRow');if(_rr)_rr.style.display='none';var _orr=document.getElementById('omRcvRow');if(_orr)_orr.style.display='none';var _ra=document.getElementById('rcvAmt');if(_ra)_ra.value='';var _cs=document.getElementById('chgAmt');if(_cs)_cs.textContent='₱0';
     return;
   }
   c.innerHTML=order.map(i=>`
@@ -1749,7 +1750,7 @@ function _ocCollapse(){
 }
 // Wire up the order bar once DOM is ready
 function spay(m){selPay=m;['Cash','GCash','PayMaya'].forEach(x=>{var d=document.getElementById('p'+x);if(d)d.classList.toggle('on',x===m);var om=document.getElementById('om'+x);if(om)om.classList.toggle('on',x===m);});var isCash=m==='Cash';var rr=document.getElementById('rcvRow');if(rr)rr.style.display=isCash?'block':'none';var orr=document.getElementById('omRcvRow');if(orr)orr.style.display=isCash?'block':'none';if(!isCash){var ra=document.getElementById('rcvAmt');if(ra)ra.value='';var ora=document.getElementById('omRcvAmt');if(ora)ora.value='';}calcChange();ro();_syncOcBadge();}
-function calcChange(){var total=order.reduce(function(s,i){return s+(i.price*i.qty);},0);var rr=document.getElementById("rcvRow");var orr=document.getElementById("omRcvRow");var activeInput=null;if(rr&&rr.style.display!=="none")activeInput=document.getElementById("rcvAmt");else if(orr&&orr.style.display!=="none")activeInput=document.getElementById("omRcvAmt");var rcv=activeInput?parseFloat(activeInput.value)||0:0;var chg=(rcv>0&&rcv>=total)?rcv-total:0;var cs=document.getElementById("chgAmt");if(cs)cs.textContent="₱"+chg.toLocaleString();var ocs=document.getElementById("omChgAmt");if(ocs)ocs.textContent="₱"+chg.toLocaleString();}
+function calcChange(){var total=order.reduce(function(s,i){return s+(i.price*i.qty);},0);var rr=document.getElementById("rcvRow");var orr=document.getElementById("omRcvRow");var activeInput=null;if(rr&&rr.style.display!=="none")activeInput=document.getElementById("rcvAmt");else if(orr&&orr.style.display!=="none")activeInput=document.getElementById("omRcvAmt");var rcv=activeInput?parseFloat(activeInput.value)||0:0;var chg=(rcv>0&&rcv>=total)?rcv-total:0;var cs=document.getElementById("chgAmt");if(cs)cs.textContent="₱"+chg.toLocaleString();var ocs=document.getElementById("omChgAmt");if(ocs)ocs.textContent="₱"+chg.toLocaleString();;if(selPay==='Cash'&&order.length){var _rr2=document.getElementById('rcvRow');var _orr2=document.getElementById('omRcvRow');var _ra3=(_rr2&&_rr2.style.display!=='none')?document.getElementById('rcvAmt'):document.getElementById('omRcvAmt');var _rcv3=parseFloat((_ra3||{}).value)||0;var _tot3=order.reduce(function(s,i){return s+(i.price*i.qty);},0);var _btn=document.getElementById('cbtn');if(_btn){_btn.disabled=_rcv3<_tot3;}}}
 function charge(){
   if(!order.length)return;
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);

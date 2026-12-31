@@ -1370,7 +1370,7 @@ function applyRole(){
   const tp=document.getElementById('tPayroll');
   if(tp){if(m||per){tp.classList.remove('hid');tp.style.display='';}else{tp.classList.add('hid');tp.style.display='none';}}
   var tposEl=document.getElementById('tPos');if(tposEl){tposEl.style.display=(per)?'none':'';}
-  const cas=session.role==='CASHIER';if(cas)showGcFab();else hideGcFab();
+  const cas=session.role==='CASHIER';if(cas){showGcFab();var tgc=document.getElementById('tGcash');if(tgc)tgc.style.display='';}else{hideGcFab();var tgc2=document.getElementById('tGcash');if(tgc2)tgc2.style.display='none';}
   if(cas){['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings','tPayroll'].forEach(id=>{var el=document.getElementById(id);if(el){el.classList.add('hid');el.style.display='none';}});}
   var pill=document.getElementById('timePill');if(pill)pill.style.display=per?'inline-flex':'none';  var tp2=document.getElementById('tPos');if(tp2)tp2.style.display=(per)?'none':'';
   if(per)updateTimePillBtn();
@@ -1379,7 +1379,7 @@ function logout(){
   if(session){
     // Time Out is handled by TIME OUT button
   }
-  document.getElementById('cashDrawerModal').classList.remove('show');var _lcdp=document.getElementById('cdPill');if(_lcdp)_lcdp.style.display='none';hideGcFab();session=null;selUid=null;pinBuf='';upd();window._paySelUid=null;var pc=document.getElementById('payrollCnt');if(pc)pc.innerHTML='';
+  document.getElementById('cashDrawerModal').classList.remove('show');var _lcdp=document.getElementById('cdPill');if(_lcdp)_lcdp.style.display='none';hideGcFab();var _tgc=document.getElementById('tGcash');if(_tgc)_tgc.style.display='none';session=null;selUid=null;pinBuf='';upd();window._paySelUid=null;var pc=document.getElementById('payrollCnt');if(pc)pc.innerHTML='';
   document.getElementById('lerr').textContent='';
   document.getElementById('appShell').classList.remove('on');
   document.getElementById('loginScreen').style.display='flex';

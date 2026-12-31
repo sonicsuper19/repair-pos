@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -2965,7 +2965,7 @@ updateNetPill();
 </script>
 <div id="cashDrawerModal">
   <div class="cd-box">
-    <h3 style="margin:0 0 14px;font-size:1rem;font-weight:700">💵 Cash Drawer</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0;font-size:1rem;font-weight:700">💵 Cash Drawer</h3><button onclick="logout()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--tx);line-height:1">✕</button></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:6px"><label style="width:50px;font-size:.85rem">₱1000</label><input id="cd1000" type="number" min="0" value="0" oninput="cdCalc()" style="width:60px;padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)"/></div>
       <div style="display:flex;align-items:center;gap:6px"><label style="width:50px;font-size:.85rem">₱500</label><input id="cd500" type="number" min="0" value="0" oninput="cdCalc()" style="width:60px;padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)"/></div>

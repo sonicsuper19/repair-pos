@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -2947,10 +2947,10 @@ function adjQty(d){
 
 
 var cashDrawer={total:0};
-function cdCalc(){var denoms=[1000,500,200,100,50,20,10,5,1];var total=0;denoms.forEach(function(d){var el=document.getElementById('cd'+d);total+=d*(parseInt(el?el.value:0)||0);});document.getElementById('cdTotalAmt').textContent=total.toLocaleString();return total;}
+function cdCalc(){var denoms=[1000,500,200,100,50,20,10,5,1];var total=0;denoms.forEach(function(d){var el=document.getElementById('cd'+d);total+=d*(parseInt(el?el.value:0)||0);});var amt=document.getElementById('cdTotalAmt');if(amt)amt.textContent=total.toLocaleString();cdUpdateOkay();return total;}function cdToggleFwd(){var chk=document.getElementById('cdFwdChk');var inp=document.getElementById('cdFwdAmt');if(inp)inp.style.display=chk&&chk.checked?'block':'none';cdUpdateOkay();}function cdUpdateOkay(){var denoms=[1000,500,200,100,50,20,10,5,1];var drawerTotal=0;denoms.forEach(function(d){var el=document.getElementById('cd'+d);drawerTotal+=d*(parseInt(el?el.value:0)||0);});var chk=document.getElementById('cdFwdChk');var fwdAmt=chk&&chk.checked?parseFloat(document.getElementById('cdFwdAmt').value||0)||0:0;var grand=drawerTotal+fwdAmt;var gt=document.getElementById('cdGrandTotal');if(gt)gt.textContent=grand.toLocaleString();var name=(document.getElementById('cdName')||{}).value||'';var hasAmount=drawerTotal>0||fwdAmt>0;var btn=document.getElementById('cdOkayBtn');if(btn){var ok=name.trim()&&hasAmount;btn.disabled=!ok;btn.style.background=ok?'var(--p)':'#94a3b8';btn.style.cursor=ok?'pointer':'not-allowed';}}
 function showCashDrawer(){document.getElementById('cashDrawerModal').classList.add('show');cdCalc();}
-function cdConfirm(){var total=cdCalc();var name=document.getElementById('cdName')?document.getElementById('cdName').value.trim():'';cashDrawer.total=total;cashDrawer.name=name;var cdAmt=document.getElementById('cdAmt');if(cdAmt)cdAmt.textContent=total.toLocaleString();document.getElementById('cashDrawerModal').classList.remove('show');localStorage.setItem('pos_cd_'+session.id,JSON.stringify({total:total,name:name,date:new Date().toLocaleDateString('en-CA')}));}
-function showCashDrawerOnLogin(){if(!session||session.role!=='CASHIER')return;[1000,500,200,100,50,20,10,5,1].forEach(function(d){var el=document.getElementById('cd'+d);if(el)el.value=0;});document.getElementById('cdTotalAmt').textContent='0';var saved=JSON.parse(localStorage.getItem('pos_cd_'+session.id)||'null');if(saved&&saved.date===new Date().toLocaleDateString('en-CA')){cashDrawer.total=saved.total;cashDrawer.name=saved.name||'';var cdAmt=document.getElementById('cdAmt');if(cdAmt)cdAmt.textContent=saved.total.toLocaleString();return;}document.getElementById('cashDrawerModal').classList.add('show');cdCalc();}
+function cdConfirm(){var denoms=[1000,500,200,100,50,20,10,5,1];var drawerTotal=0;denoms.forEach(function(d){var el=document.getElementById('cd'+d);drawerTotal+=d*(parseInt(el?el.value:0)||0);});var chk=document.getElementById('cdFwdChk');var fwdAmt=chk&&chk.checked?parseFloat((document.getElementById('cdFwdAmt')||{}).value||0)||0:0;var total=drawerTotal+fwdAmt;var name=document.getElementById('cdName')?document.getElementById('cdName').value.trim():'';cashDrawer.total=total;cashDrawer.drawerTotal=drawerTotal;cashDrawer.forwarded=fwdAmt;cashDrawer.name=name;var cdAmt=document.getElementById('cdAmt');if(cdAmt)cdAmt.textContent=total.toLocaleString();document.getElementById('cashDrawerModal').classList.remove('show');localStorage.setItem('pos_cd_'+session.id,JSON.stringify({total:total,name:name,date:new Date().toLocaleDateString('en-CA')}));}
+function showCashDrawerOnLogin(){if(!session||session.role!=='CASHIER')return;[1000,500,200,100,50,20,10,5,1].forEach(function(d){var el=document.getElementById('cd'+d);if(el)el.value=0;});var amt0=document.getElementById('cdTotalAmt');if(amt0)amt0.textContent='0';var gt0=document.getElementById('cdGrandTotal');if(gt0)gt0.textContent='0';var chk0=document.getElementById('cdFwdChk');if(chk0)chk0.checked=false;var fi0=document.getElementById('cdFwdAmt');if(fi0){fi0.value='';fi0.style.display='none';}var btn0=document.getElementById('cdOkayBtn');if(btn0){btn0.disabled=true;btn0.style.background='#94a3b8';}var saved=JSON.parse(localStorage.getItem('pos_cd_'+session.id)||'null');if(saved&&saved.date===new Date().toLocaleDateString('en-CA')){cashDrawer.total=saved.total;cashDrawer.name=saved.name||'';var cdAmt=document.getElementById('cdAmt');if(cdAmt)cdAmt.textContent=saved.total.toLocaleString();return;}document.getElementById('cashDrawerModal').classList.add('show');cdCalc();}
 // SHOW LOGIN SCREEN ON LOAD
 (function(){
   document.getElementById('loginScreen').style.display='flex';
@@ -2977,9 +2977,17 @@ updateNetPill();
       <div style="display:flex;align-items:center;gap:6px"><label style="width:50px;font-size:.85rem">₱5</label><input id="cd5" type="number" min="0" value="0" oninput="cdCalc()" style="width:60px;padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)"/></div>
       <div style="display:flex;align-items:center;gap:6px"><label style="width:50px;font-size:.85rem">₱1</label><input id="cd1" type="number" min="0" value="0" oninput="cdCalc()" style="width:60px;padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)"/></div>
     </div>
-    <div style="text-align:right;font-weight:700;font-size:1rem;margin-bottom:14px">Total: ₱<span id="cdTotalAmt">0</span></div>
-    <div style="margin-bottom:14px"><label style="font-size:.85rem;display:block;margin-bottom:4px">Complete Name</label><input id="cdName" type="text" placeholder="e.g. Juan Dela Cruz" style="width:100%;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:.9rem"/></div>
-    <button onclick="cdConfirm()" style="width:100%;background:var(--p);color:#fff;border:none;border-radius:8px;padding:10px;font-size:1rem;font-weight:700;cursor:pointer">OKAY ✓</button>
+    <div style="text-align:right;font-weight:700;font-size:1rem;margin-bottom:12px">Cash Drawer Total: ₱<span id="cdTotalAmt">0</span></div>
+    <div style="border-top:1px solid var(--bd);padding-top:12px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <input type="checkbox" id="cdFwdChk" oninput="cdUpdateOkay()" onchange="cdToggleFwd()" style="width:16px;height:16px;cursor:pointer"/>
+        <label for="cdFwdChk" style="font-size:.9rem;font-weight:600;cursor:pointer">Cash Forwarded</label>
+      </div>
+      <input id="cdFwdAmt" type="number" min="0" placeholder="Enter amount" oninput="cdUpdateOkay()" style="width:100%;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:.9rem;display:none"/>
+    </div>
+    <div style="text-align:right;font-weight:700;font-size:1rem;margin-bottom:12px;color:var(--p)">Grand Total: ₱<span id="cdGrandTotal">0</span></div>
+    <div style="margin-bottom:14px"><label style="font-size:.85rem;display:block;margin-bottom:4px">Complete Name <span style="color:#ef4444">*</span></label><input id="cdName" type="text" placeholder="e.g. Juan Dela Cruz" oninput="cdUpdateOkay()" style="width:100%;padding:6px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font-size:.9rem"/></div>
+    <button id="cdOkayBtn" onclick="cdConfirm()" disabled style="width:100%;background:#94a3b8;color:#fff;border:none;border-radius:8px;padding:10px;font-size:1rem;font-weight:700;cursor:not-allowed">OKAY ✓</button>
   </div>
 </div>
 </body>

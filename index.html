@@ -412,12 +412,12 @@ tr:last-child td{border-bottom:none}
         <button class="fb" onclick="flog('delivery',this)">🚚 Delivery</button>
         <button class="fb" onclick="flog('damage',this)">⚠️ Damage</button>
         <button class="fb" onclick="flog('refund',this)">↩️ Refund</button>
-      </div>
+      
+        <button class="fb" onclick="showCdLog(this)">&#128181; Cash Drawer</button></div>
       <button onclick="clrLogs()" style="font-size:.7rem;color:var(--d);background:none;border:none;cursor:pointer;font-weight:700">🗑 Clear</button>
     </div>
     <div id="logsList"></div>
-    <div class="ltop" style="margin-top:18px"><div class="stl" style="margin:0">&#128181; Cash Drawer Log</div></div>
-    <div id="cdLogList" style="margin-top:8px"></div>
+    <div id="cdLogSection" style="display:none"><div class="ltop"><div class="stl" style="margin:0">&#128181; Cash Drawer Log</div></div><div id="cdLogList" style="margin-top:8px"></div></div>
   </div>
 
   <!-- DASHBOARD -->
@@ -2283,12 +2283,8 @@ function rtk(){
 // ═══════════════════════
 // LOGS
 // ═══════════════════════
-function flog(f,btn){
-  curLogFilter=f;
-  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
-  if(btn)btn.classList.add('on');
-  renderLogs(f);
-}
+function flog(f,btn){curLogFilter=f;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');var ll=document.getElementById('logsList');var sr=document.getElementById('sumRow');var cds=document.getElementById('cdLogSection');if(ll)ll.style.display='';if(sr)sr.style.display='';if(cds)cds.style.display='none';renderLogs(f);}
+function showCdLog(btn){document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');var ll=document.getElementById('logsList');var sr=document.getElementById('sumRow');var cds=document.getElementById('cdLogSection');if(ll)ll.style.display='none';if(sr)sr.style.display='none';if(cds){cds.style.display='block';renderCdLog();}}
 function renderLogs(filter){
   const fl=filter==='all'?logs:logs.filter(l=>l.types&&l.types.includes(filter));
   const st=logs.filter(l=>l.types&&l.types.includes('sale')).reduce((s,l)=>s+l.total,0);

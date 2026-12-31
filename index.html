@@ -1749,7 +1749,7 @@ function _ocCollapse(){
 }
 // Wire up the order bar once DOM is ready
 function spay(m){selPay=m;['Cash','GCash','PayMaya'].forEach(x=>{var d=document.getElementById('p'+x);if(d)d.classList.toggle('on',x===m);var om=document.getElementById('om'+x);if(om)om.classList.toggle('on',x===m);});var isCash=m==='Cash';var rr=document.getElementById('rcvRow');if(rr)rr.style.display=isCash?'block':'none';var orr=document.getElementById('omRcvRow');if(orr)orr.style.display=isCash?'block':'none';if(!isCash){var ra=document.getElementById('rcvAmt');if(ra)ra.value='';var ora=document.getElementById('omRcvAmt');if(ora)ora.value='';}calcChange();ro();_syncOcBadge();}
-function calcChange(){var total=order.reduce(function(s,i){return s+(i.price*i.qty);},0);var rcv=parseFloat((document.getElementById("rcvAmt")||document.getElementById("omRcvAmt")||{}).value)||0;var omrcv=parseFloat((document.getElementById("omRcvAmt")||{}).value)||0;rcv=Math.max(rcv,omrcv);var chg=rcv>=total?rcv-total:0;var cs=document.getElementById("chgAmt");if(cs)cs.textContent="₱"+chg.toLocaleString();var ocs=document.getElementById("omChgAmt");if(ocs)ocs.textContent="₱"+chg.toLocaleString();}
+function calcChange(){var total=order.reduce(function(s,i){return s+(i.price*i.qty);},0);var ra=document.getElementById("rcvAmt");var ora=document.getElementById("omRcvAmt");var rcv=parseFloat((ra&&ra.offsetParent!==null?ra:ora||{}).value)||0;var chg=(rcv>0&&rcv>=total)?rcv-total:0;var cs=document.getElementById("chgAmt");if(cs)cs.textContent="₱"+chg.toLocaleString();var ocs=document.getElementById("omChgAmt");if(ocs)ocs.textContent="₱"+chg.toLocaleString();}
 function charge(){
   if(!order.length)return;
   const total=order.reduce((s,i)=>s+(i.price*i.qty),0);

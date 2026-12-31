@@ -1571,7 +1571,7 @@ function clrOrder(){
   document.getElementById('tp').style.display='none';
   document.getElementById('cname').value='';
   if(document.getElementById('cname2'))document.getElementById('cname2').value='';
-  rpg();ro();
+  var _ra=document.getElementById('rcvAmt');if(_ra)_ra.value='';var _ora=document.getElementById('omRcvAmt');if(_ora)_ora.value='';var _cs=document.getElementById('chgAmt');if(_cs)_cs.textContent='₱0';var _ocs=document.getElementById('omChgAmt');if(_ocs)_ocs.textContent='₱0';rpg();ro();
   // Reset mobile
   _ocCollapse();
   closeOrderModal();

@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1364,11 +1364,14 @@ function login(){
 function applyRole(){
   const m=session.role==='MANAGER';
   const per=session.role==='PERSONNEL';
-  ['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings'].forEach(id=>{
-    document.getElementById(id).classList.toggle('hid',!m);
+  ['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings','tPos'].forEach(id=>{
+    var el=document.getElementById(id);if(!el)return;
+    el.classList.toggle('hid',!m);
+    if(m)el.style.display='';
   });
   const tp=document.getElementById('tPayroll');
   if(tp){if(m||per){tp.classList.remove('hid');tp.style.display='';}else{tp.classList.add('hid');tp.style.display='none';}}
+  var tposEl=document.getElementById('tPos');if(tposEl){tposEl.style.display=(per)?'none':'';}
   const cas=session.role==='CASHIER';
   if(cas){['tStocks','tRestock','tTracking','tLogs','tDash','tAttend','tIphone','tUsers','tSettings','tPayroll'].forEach(id=>{var el=document.getElementById(id);if(el){el.classList.add('hid');el.style.display='none';}});}
   var pill=document.getElementById('timePill');if(pill)pill.style.display=per?'inline-flex':'none';  var tp2=document.getElementById('tPos');if(tp2)tp2.style.display=(per)?'none':'';
